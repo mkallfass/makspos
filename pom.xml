@@ -26,7 +26,7 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.version>4.0.1</quarkus.platform.version>
-        <quarkiverse.quinoa.version>4.0.0</quarkiverse.quinoa.version>
+        <quarkiverse.quinoa.version>4.0.1</quarkiverse.quinoa.version>
         <skipITs>true</skipITs>
         <!-- Launch the integration tests against the artifact built on this machine. Without this,
              a build that also creates the container image (CI does) would launch the application in
