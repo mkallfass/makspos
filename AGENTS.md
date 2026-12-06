@@ -12,7 +12,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 
 | Layer | Technology |
 |---|---|
-| Language | Kotlin 2.4.20 |
+| Language | Kotlin 2.5.0 |
 | Framework | Quarkus 4.0.1 |
 | Java target | Java 25 |
 | Frontend | Vue.js (via Quarkus Quinoa 4.0.0) |
