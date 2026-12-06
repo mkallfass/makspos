@@ -19,7 +19,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <maven.compiler.release>25</maven.compiler.release>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
@@ -36,6 +36,18 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Imported BEFORE the Quarkus platform BOM on purpose: the platform BOM pins the
+                 Kotlin artifacts to a fixed version, and on a BOM import the first match wins.
+                 Kotlin first keeps the runtime stdlib/reflect on ${kotlin.version} - the version
+                 kotlin-maven-plugin compiles against - and lets Kotlin be upgraded independently
+                 of the Quarkus platform. -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-bom</artifactId>
+                <version>${kotlin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>${quarkus.platform.artifact-id}</artifactId>
