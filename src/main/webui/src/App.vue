@@ -6,14 +6,19 @@
       </template>
       <template #end>
         <AppButton
-          aria-controls="overlay_menu"
-          aria-haspopup="true"
-          type="button"
-          @click="toggle"
+          :label="getLabel('app.menu.order')"
+          severity="secondary"
+          @click="router.push({ name: 'order-form' })"
         >
-          <template #icon><span class="pi pi-bars" /></template>
+          <template #icon><span class="pi pi-pen-to-square" /></template>
         </AppButton>
-        <Menu id="overlay_menu" ref="menu" :model="items" :popup="true" />
+        <AppButton
+          :label="getLabel('app.menu.statistics')"
+          severity="secondary"
+          @click="router.push({ name: 'statistics' })"
+        >
+          <template #icon><span class="pi pi-chart-line" /></template>
+        </AppButton>
       </template>
     </AppToolbar>
 
@@ -32,32 +37,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
 import { RouterView } from 'vue-router'
 import router from '@/router'
 import { getLabel } from '@/utils'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToolbar from '@/components/ui/AppToolbar.vue'
-
-const menu = ref()
-const items = [
-  {
-    label: getLabel('app.menu.order'),
-    icon: 'pi pi-pen-to-square',
-    command: () => {
-      router.push({ name: 'order-form' })
-    }
-  },
-  {
-    label: getLabel('app.menu.statistics'),
-    icon: 'pi pi-chart-line',
-    command: () => {
-      router.push({ name: 'statistics' })
-    }
-  }
-]
-
-const toggle = (event: MouseEvent) => {
-  menu.value.toggle(event)
-}
 </script>
