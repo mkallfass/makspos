@@ -45,3 +45,12 @@ nb-configuration.xml
 
 # Plugin directory
 /.quarkus/cli/plugins/
+
+# Agent runtime scratch
+# CLAUDE.md is rewritten in place by the local agent runtime, which injects its
+# own brief into it. Keeping it tracked turned the checkout permanently dirty and
+# made an unrelated `git add -A` a leak waiting to happen. Claude Code falls back
+# to AGENTS.md when no CLAUDE.md is present, so nothing is lost by not shipping it.
+/CLAUDE.md
+/.claude/
+/.multica/
