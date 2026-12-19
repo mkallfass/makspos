@@ -7,7 +7,6 @@ import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 
 import './assets/main.css'
-import 'primeicons/primeicons.css'
 import { fetchConfig } from '@/config'
 
 await fetchConfig()

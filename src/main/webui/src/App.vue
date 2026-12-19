@@ -10,14 +10,14 @@
           severity="secondary"
           @click="router.push({ name: 'order-form' })"
         >
-          <template #icon><span class="pi pi-pen-to-square" /></template>
+          <template #icon><IconPencilSquare /></template>
         </AppButton>
         <AppButton
           :label="getLabel('app.menu.statistics')"
           severity="secondary"
           @click="router.push({ name: 'statistics' })"
         >
-          <template #icon><span class="pi pi-chart-line" /></template>
+          <template #icon><IconChartLine /></template>
         </AppButton>
       </template>
     </AppToolbar>
@@ -42,4 +42,6 @@ import router from '@/router'
 import { getLabel } from '@/utils'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToolbar from '@/components/ui/AppToolbar.vue'
+import IconChartLine from '@/components/icons/IconChartLine.vue'
+import IconPencilSquare from '@/components/icons/IconPencilSquare.vue'
 </script>
