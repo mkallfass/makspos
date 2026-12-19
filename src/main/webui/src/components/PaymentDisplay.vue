@@ -1,5 +1,5 @@
 <template>
-  <Card>
+  <AppCard>
     <template #title>
       <div class="bg-surface-50 dark:bg-surface-950 font-bold text-xl">
         {{ getLabel('payment.title') }}
@@ -22,11 +22,11 @@
           />
         </div>
         <div v-for="p in getConfig().paymentPresets" :key="p" class="col-span-4 xl:col-span-2">
-          <Button
+          <AppButton
             :label="formatCurrency(p)"
             rounded
             severity="secondary"
-            style="width: 100%"
+            class="w-full"
             @click="posStore.givenAmount = p"
           />
         </div>
@@ -40,7 +40,7 @@
         </div>
       </div>
     </template>
-  </Card>
+  </AppCard>
 </template>
 
 <script lang="ts" setup>
@@ -48,6 +48,8 @@ import { storeToRefs } from 'pinia'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
 import { getConfig } from '@/config'
+import AppCard from '@/components/ui/AppCard.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 
 const posStore = usePosStore()
 const { returnAmount } = storeToRefs(posStore)
