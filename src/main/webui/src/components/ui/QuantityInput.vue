@@ -9,6 +9,8 @@
 -->
 <script lang="ts" setup>
 import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
+import IconMinus from '@/components/icons/IconMinus.vue'
+import IconPlus from '@/components/icons/IconPlus.vue'
 
 withDefaults(defineProps<{ modelValue: number; min?: number; max?: number }>(), {
   min: 0,
@@ -35,7 +37,7 @@ const update = (value: number | undefined) => emit('update:modelValue', value ??
     <NumberFieldDecrement
       class="flex size-11 items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-40"
     >
-      <span class="pi pi-minus" />
+      <IconMinus />
     </NumberFieldDecrement>
     <NumberFieldInput
       class="h-11 w-12 border-x border-slate-300 text-center tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-2"
@@ -43,7 +45,7 @@ const update = (value: number | undefined) => emit('update:modelValue', value ??
     <NumberFieldIncrement
       class="flex size-11 items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-40"
     >
-      <span class="pi pi-plus" />
+      <IconPlus />
     </NumberFieldIncrement>
   </NumberFieldRoot>
 </template>
