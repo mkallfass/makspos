@@ -1,21 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Card from 'primevue/card'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
 import CartDisplay from '@/components/CartDisplay.vue'
 import { usePosStore } from '@/stores/pos.store'
 import { lineItem, setNavigatorLanguage, storeConfig } from '@/__tests__/fixtures'
 
-const mountCart = () =>
-  mount(CartDisplay, {
-    global: {
-      plugins: [PrimeVue],
-      components: { Card, DataTable, Column }
-    }
-  })
+const mountCart = () => mount(CartDisplay)
 
 describe('CartDisplay', () => {
   const originalLanguage = navigator.language
