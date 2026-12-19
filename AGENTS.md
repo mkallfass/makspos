@@ -15,7 +15,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 | Language | Kotlin 2.5.0 |
 | Framework | Quarkus 4.0.1 |
 | Java target | Java 25 |
-| Frontend | Vue.js (via Quarkus Quinoa 4.0.0) |
+| Frontend | Vue.js (via Quarkus Quinoa 4.0.0) + Tailwind CSS 4, Reka UI for the number inputs |
 | REST | Quarkus REST (RESTEasy Reactive) + Jackson 3 (`tools.jackson`) |
 | Validation | Hibernate Validator (Jakarta Validation) |
 | OpenAPI | SmallRye OpenAPI |
@@ -118,6 +118,19 @@ product.repository=products.json
 ### Frontend
 
 Located in `src/main/webui/`. When running `./mvnw quarkus:dev`, the frontend is built and served automatically by Quinoa. The frontend can also be developed standalone using npm in that directory.
+
+There is **no component library**. `src/components/ui/` holds the handful of Tailwind SFCs the
+app needs — `AppButton`, `AppCard`, `AppToolbar`, `AppTable` — and `src/components/icons/` the
+inline SVGs. Each of those files opens with a comment stating which subset it covers and what
+was deliberately left out; extend them there rather than reaching for a library. The one
+exception is Reka UI, which backs `QuantityInput` and `CurrencyInput`: its headless
+`NumberField` provides keyboard stepping, press-and-hold, clamping and the ARIA wiring, and it
+ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 kB of JS plus
+633 kB of icon fonts for the eight components this app used, and PrimeTek moved the packages
+off MIT with their next majors.
+
+Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
+touch on a tablet.
 
 ## Testing
 
