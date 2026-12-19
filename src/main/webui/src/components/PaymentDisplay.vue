@@ -1,10 +1,6 @@
 <template>
   <AppCard>
-    <template #title>
-      <div class="bg-surface-50 dark:bg-surface-950 font-bold text-xl">
-        {{ getLabel('payment.title') }}
-      </div>
-    </template>
+    <template #title>{{ getLabel('payment.title') }}</template>
     <template #content>
       <div class="grid grid-cols-12 gap-4 font-bold text-xl">
         <div class="col-span-6">{{ getLabel('payment.payed') }}</div>
