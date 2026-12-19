@@ -6,9 +6,6 @@ import router from './router'
 import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 import Menu from 'primevue/menu'
-import Card from 'primevue/card'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
 import InputNumber from 'primevue/inputnumber'
 
 import './assets/main.css'
@@ -37,9 +34,6 @@ app.use(PrimeVue, {
 // every template that uses them, so both naming rules are switched off for this block.
 /* eslint-disable vue/multi-word-component-names, vue/no-reserved-component-names */
 app.component('Menu', Menu)
-app.component('Card', Card)
-app.component('DataTable', DataTable)
-app.component('Column', Column)
 app.component('InputNumber', InputNumber)
 /* eslint-enable vue/multi-word-component-names, vue/no-reserved-component-names */
 
