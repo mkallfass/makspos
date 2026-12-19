@@ -1,40 +1,20 @@
 <template>
-  <DataTable :value="lineitems" showGridlines stripedRows>
-    <Column :header="getLabel('productlist.name')" field="name">
-      <template #body="slotProps">
-        {{ slotProps.data.name }} <small>{{ slotProps.data.description }}</small>
-      </template>
-    </Column>
-    <Column :header="getLabel('productlist.price')" field="price">
-      <template #body="slotProps">
-        <div style="text-align: right">{{ formatCurrency(slotProps.data.price) }}</div>
-      </template>
-    </Column>
-    <Column :header="getLabel('productlist.selection')">
-      <template #body="slotProps">
-        <div class="flex justify-center flex-wrap">
-          <div class="justify-center">
-            <InputNumber
-              v-model="slotProps.data.quantity"
-              :inputStyle="{ width: '3rem', 'text-align': 'center' }"
-              :max="99"
-              :min="0"
-              buttonLayout="horizontal"
-              showButtons
-              @input="quantityChanged(slotProps.data)"
-            >
-              <template #incrementbuttonicon>
-                <span class="pi pi-plus" />
-              </template>
-              <template #decrementbuttonicon>
-                <span class="pi pi-minus" />
-              </template>
-            </InputNumber>
-          </div>
-        </div>
-      </template>
-    </Column>
-  </DataTable>
+  <AppTable :value="lineitems" :columns="columns">
+    <template #cell-name="{ row }">
+      {{ row.name }} <small>{{ row.description }}</small>
+    </template>
+    <template #cell-price="{ row }">{{ formatCurrency(row.price) }}</template>
+    <template #cell-quantity="{ row }">
+      <div class="flex justify-center flex-wrap">
+        <QuantityInput
+          v-model="row.quantity"
+          :max="99"
+          :min="0"
+          @update:model-value="quantityChanged(row)"
+        />
+      </div>
+    </template>
+  </AppTable>
 </template>
 
 <script lang="ts" setup>
@@ -42,9 +22,17 @@ import { storeToRefs } from 'pinia'
 import type { LineItem } from '@/models/pos.model'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
+import AppTable, { type TableColumn } from '@/components/ui/AppTable.vue'
+import QuantityInput from '@/components/ui/QuantityInput.vue'
 
 const posStore = usePosStore()
 const { lineitems } = storeToRefs(posStore)
+
+const columns: TableColumn<LineItem>[] = [
+  { field: 'name', header: String(getLabel('productlist.name')) },
+  { field: 'price', header: String(getLabel('productlist.price')), align: 'right' },
+  { field: 'quantity', header: String(getLabel('productlist.selection')), align: 'center' }
+]
 
 posStore.fetchProducts()
 
