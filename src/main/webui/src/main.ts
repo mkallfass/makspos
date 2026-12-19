@@ -5,8 +5,6 @@ import App from './App.vue'
 import router from './router'
 import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
-import ToastService from 'primevue/toastservice'
-import Toast from 'primevue/toast'
 import Toolbar from 'primevue/toolbar'
 import Menu from 'primevue/menu'
 import Card from 'primevue/card'
@@ -24,7 +22,6 @@ await fetchConfig()
 const app = createApp(App)
 app.use(createPinia())
 app.use(router)
-app.use(ToastService)
 // No `cssLayer` here on purpose. The block that used to sit at this level was never read —
 // PrimeVue expects it under `theme.options`, so the app has always run with PrimeVue's CSS
 // unlayered. That is also the setup we want: Tailwind 4 emits its preflight into its own `base`
@@ -41,7 +38,6 @@ app.use(PrimeVue, {
 // single-word and partly reserved HTML names by design; renaming them here would break
 // every template that uses them, so both naming rules are switched off for this block.
 /* eslint-disable vue/multi-word-component-names, vue/no-reserved-component-names */
-app.component('Toast', Toast)
 app.component('Toolbar', Toolbar)
 app.component('Button', Button)
 app.component('Menu', Menu)
