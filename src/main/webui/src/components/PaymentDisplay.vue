@@ -9,17 +9,7 @@
       <div class="grid grid-cols-12 gap-4 font-bold text-xl">
         <div class="col-span-6">{{ getLabel('payment.payed') }}</div>
         <div class="col-span-6 md:col-start-10 md:col-span-3">
-          <InputNumber
-            v-model="posStore.givenAmount"
-            :currency="getConfig().currency"
-            :inputStyle="{
-              width: '100%',
-              'text-align': 'right',
-              'font-size': '1.25rem',
-              'line-height': '1.75rem'
-            }"
-            mode="currency"
-          />
+          <CurrencyInput v-model="posStore.givenAmount" :currency="getConfig().currency" />
         </div>
         <div v-for="p in getConfig().paymentPresets" :key="p" class="col-span-4 xl:col-span-2">
           <AppButton
@@ -50,6 +40,7 @@ import { formatCurrency, getLabel } from '@/utils'
 import { getConfig } from '@/config'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import CurrencyInput from '@/components/ui/CurrencyInput.vue'
 
 const posStore = usePosStore()
 const { returnAmount } = storeToRefs(posStore)

@@ -6,24 +6,12 @@
     <template #cell-price="{ row }">{{ formatCurrency(row.price) }}</template>
     <template #cell-quantity="{ row }">
       <div class="flex justify-center flex-wrap">
-        <div class="justify-center">
-          <InputNumber
-            v-model="row.quantity"
-            :inputStyle="{ width: '3rem', 'text-align': 'center' }"
-            :max="99"
-            :min="0"
-            buttonLayout="horizontal"
-            showButtons
-            @input="quantityChanged(row)"
-          >
-            <template #incrementbuttonicon>
-              <span class="pi pi-plus" />
-            </template>
-            <template #decrementbuttonicon>
-              <span class="pi pi-minus" />
-            </template>
-          </InputNumber>
-        </div>
+        <QuantityInput
+          v-model="row.quantity"
+          :max="99"
+          :min="0"
+          @update:model-value="quantityChanged(row)"
+        />
       </div>
     </template>
   </AppTable>
@@ -35,6 +23,7 @@ import type { LineItem } from '@/models/pos.model'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
 import AppTable, { type TableColumn } from '@/components/ui/AppTable.vue'
+import QuantityInput from '@/components/ui/QuantityInput.vue'
 
 const posStore = usePosStore()
 const { lineitems } = storeToRefs(posStore)
