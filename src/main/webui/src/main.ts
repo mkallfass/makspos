@@ -6,7 +6,6 @@ import router from './router'
 import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 import Menu from 'primevue/menu'
-import InputNumber from 'primevue/inputnumber'
 
 import './assets/main.css'
 import 'primeicons/primeicons.css'
@@ -34,7 +33,6 @@ app.use(PrimeVue, {
 // every template that uses them, so both naming rules are switched off for this block.
 /* eslint-disable vue/multi-word-component-names, vue/no-reserved-component-names */
 app.component('Menu', Menu)
-app.component('InputNumber', InputNumber)
 /* eslint-enable vue/multi-word-component-names, vue/no-reserved-component-names */
 
 app.mount('#app')
