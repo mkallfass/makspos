@@ -6,32 +6,20 @@
       </div>
     </template>
     <template #content>
-      <DataTable :value="cartLineItems" showGridlines stripedRows>
-        <Column :header="getLabel('cart.quantity')" field="quantity" style="width: 10%" />
-        <Column :header="getLabel('cart.name')" field="name" style="width: 70%">
-          <template #body="slotProps">
-            {{ slotProps.data.name }}
-          </template>
-        </Column>
-        <Column :header="getLabel('cart.price')" field="price" style="width: 10%">
-          <template #body="slotProps">
-            <div style="text-align: right">{{ formatCurrency(slotProps.data.price) }}</div>
-          </template>
-        </Column>
-        <Column :header="getLabel('cart.total')" field="total" style="width: 10%">
-          <template #body="slotProps">
-            <div style="text-align: right">{{ formatCurrency(slotProps.data.total) }}</div>
-          </template>
-        </Column>
+      <AppTable :value="cartLineItems" :columns="columns">
+        <template #cell-price="{ row }">{{ formatCurrency(row.price) }}</template>
+        <template #cell-total="{ row }">{{ formatCurrency(row.total) }}</template>
         <template #footer>
-          <div class="grid grid-cols-12 gap-4 font-bold text-xl">
-            <div class="col-span-6">{{ getLabel('cart.total') }}</div>
-            <div class="col-span-6" style="text-align: right">
+          <tr class="bg-slate-100 font-bold text-xl">
+            <td class="border border-slate-200 px-3 py-3" colspan="2">
+              {{ getLabel('cart.total') }}
+            </td>
+            <td class="border border-slate-200 px-3 py-3 text-right" colspan="2">
               {{ formatCurrency(posStore.total) }}
-            </div>
-          </div>
+            </td>
+          </tr>
         </template>
-      </DataTable>
+      </AppTable>
     </template>
   </AppCard>
 </template>
@@ -40,8 +28,17 @@
 import { storeToRefs } from 'pinia'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
+import type { LineItem } from '@/models/pos.model'
 import AppCard from '@/components/ui/AppCard.vue'
+import AppTable, { type TableColumn } from '@/components/ui/AppTable.vue'
 
 const posStore = usePosStore()
 const { cartLineItems } = storeToRefs(posStore)
+
+const columns: TableColumn<LineItem>[] = [
+  { field: 'quantity', header: String(getLabel('cart.quantity')), width: '10%' },
+  { field: 'name', header: String(getLabel('cart.name')), width: '70%' },
+  { field: 'price', header: String(getLabel('cart.price')), width: '10%', align: 'right' },
+  { field: 'total', header: String(getLabel('cart.total')), width: '10%', align: 'right' }
+]
 </script>
