@@ -2,7 +2,7 @@
   <div class="text-center font-bold text-xl">
     <h1>{{ getLabel('statistics.title') }}</h1>
   </div>
-  <Card>
+  <AppCard>
     <template #content>
       <div class="grid grid-cols-12 gap-4 font-bold text-xl">
         <div class="col-span-6">{{ getLabel('statistics.ordercount') }}</div>
@@ -15,33 +15,41 @@
         </div>
       </div>
     </template>
-  </Card>
-  <DataTable :value="orderStatistics.productStatistics" showGridlines stripedRows>
-    <Column :header="getLabel('statistics.productname')" field="name">
-      <template #body="slotProps">
-        {{ slotProps.data.name }} <small>{{ slotProps.data.description }}</small>
-      </template>
-    </Column>
-    <Column :header="getLabel('statistics.orderedcount')" field="orderedCount" sortable>
-      <template #body="slotProps">
-        <div style="text-align: right">{{ slotProps.data.orderedCount }}</div>
-      </template>
-    </Column>
-    <Column :header="getLabel('statistics.revenue')" field="revenue" sortable>
-      <template #body="slotProps">
-        <div style="text-align: right">{{ formatCurrency(slotProps.data.revenue) }}</div>
-      </template>
-    </Column>
-  </DataTable>
+  </AppCard>
+  <AppTable :value="orderStatistics.productStatistics" :columns="columns">
+    <template #cell-name="{ row }">
+      {{ row.name }} <small>{{ row.description }}</small>
+    </template>
+    <template #cell-revenue="{ row }">{{ formatCurrency(row.revenue) }}</template>
+  </AppTable>
 </template>
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
+import type { ProductStatistics } from '@/models/pos.model'
+import AppCard from '@/components/ui/AppCard.vue'
+import AppTable, { type TableColumn } from '@/components/ui/AppTable.vue'
 
 const posStore = usePosStore()
 const { orderStatistics } = storeToRefs(posStore)
+
+const columns: TableColumn<ProductStatistics>[] = [
+  { field: 'name', header: String(getLabel('statistics.productname')) },
+  {
+    field: 'orderedCount',
+    header: String(getLabel('statistics.orderedcount')),
+    sortable: true,
+    align: 'right'
+  },
+  {
+    field: 'revenue',
+    header: String(getLabel('statistics.revenue')),
+    sortable: true,
+    align: 'right'
+  }
+]
 
 posStore.fetchStatistics()
 </script>
