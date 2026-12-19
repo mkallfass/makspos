@@ -1,21 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Card from 'primevue/card'
-import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
 import PaymentDisplay from '@/components/PaymentDisplay.vue'
 import { usePosStore } from '@/stores/pos.store'
 import { lineItem, setNavigatorLanguage, storeConfig } from '@/__tests__/fixtures'
 
-const mountPayment = () =>
-  mount(PaymentDisplay, {
-    global: {
-      plugins: [PrimeVue],
-      components: { Card, InputNumber, Button }
-    }
-  })
+const mountPayment = () => mount(PaymentDisplay)
 
 /** Puts a single item worth `total` into the cart and lets the getter compute the total. */
 const fillCart = (store: ReturnType<typeof usePosStore>, total: number) => {
@@ -68,7 +58,18 @@ describe('PaymentDisplay', () => {
     expect(wrapper.find('.text-red-500').exists()).toBe(false)
   })
 
-  it('renders a button per configured payment preset', () => {
+  it('shows the amount paid in the currency field', async () => {
+    const store = usePosStore()
+    fillCart(store, 11.5)
+    const wrapper = mountPayment()
+
+    store.givenAmount = 20
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('input').element.value.replace(/\s/gu, ' ')).toBe('€20.00')
+  })
+
+  it('renders a button per configured payment preset and nothing else', () => {
     const wrapper = mountPayment()
 
     const labels = wrapper.findAll('button').map((button) => button.text())

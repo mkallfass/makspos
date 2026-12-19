@@ -9,6 +9,9 @@ export const configJson = {
   paymentPresets: [5, 10, 20],
   labels: {
     'cart.title': 'Bestellung',
+    'cart.quantity': 'Menge',
+    'cart.name': 'Artikel',
+    'cart.price': 'Preis',
     'cart.total': 'Summe',
     'payment.title': 'Bezahlung',
     'payment.payed': 'Bezahlt',

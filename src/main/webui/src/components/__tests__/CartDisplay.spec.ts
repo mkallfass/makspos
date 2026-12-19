@@ -1,21 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Card from 'primevue/card'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
 import CartDisplay from '@/components/CartDisplay.vue'
 import { usePosStore } from '@/stores/pos.store'
 import { lineItem, setNavigatorLanguage, storeConfig } from '@/__tests__/fixtures'
 
-const mountCart = () =>
-  mount(CartDisplay, {
-    global: {
-      plugins: [PrimeVue],
-      components: { Card, DataTable, Column }
-    }
-  })
+const mountCart = () => mount(CartDisplay)
 
 describe('CartDisplay', () => {
   const originalLanguage = navigator.language
@@ -48,9 +38,29 @@ describe('CartDisplay', () => {
     expect(text).toContain('€11.50')
   })
 
-  it('uses the configured labels for the header', () => {
-    const text = mountCart().text()
-    expect(text).toContain('Bestellung')
-    expect(text).toContain('Summe')
+  it('uses the configured labels for the card title and the column headers', () => {
+    const wrapper = mountCart()
+
+    expect(wrapper.text()).toContain('Bestellung')
+    expect(wrapper.findAll('thead th').map((header) => header.text())).toEqual([
+      'Menge',
+      'Artikel',
+      'Preis',
+      'Summe'
+    ])
+  })
+
+  it('puts the cart total into the table footer, not into a row', () => {
+    const store = usePosStore()
+    store.lineitems = [lineItem({ id: 1, name: 'Bier', price: 3.5, quantity: 2 })]
+
+    const wrapper = mountCart()
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper.findAll('tfoot td').map((cell) => cell.text())).toEqual(['Summe', '€7.00'])
+  })
+
+  it('offers no sorting — the cart keeps the order things were added in', () => {
+    expect(mountCart().findAll('thead button')).toHaveLength(0)
   })
 })

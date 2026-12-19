@@ -15,7 +15,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 | Language | Kotlin 2.5.0 |
 | Framework | Quarkus 4.0.1 |
 | Java target | Java 25 |
-| Frontend | Vue.js (via Quarkus Quinoa 4.0.0) |
+| Frontend | Vue.js (via Quarkus Quinoa 4.0.0) + Tailwind CSS 4, Reka UI for the number inputs |
 | REST | Quarkus REST (RESTEasy Reactive) + Jackson 3 (`tools.jackson`) |
 | Validation | Hibernate Validator (Jakarta Validation) |
 | OpenAPI | SmallRye OpenAPI |
@@ -119,6 +119,19 @@ product.repository=products.json
 
 Located in `src/main/webui/`. When running `./mvnw quarkus:dev`, the frontend is built and served automatically by Quinoa. The frontend can also be developed standalone using npm in that directory.
 
+There is **no component library**. `src/components/ui/` holds the handful of Tailwind SFCs the
+app needs — `AppButton`, `AppCard`, `AppToolbar`, `AppTable` — and `src/components/icons/` the
+inline SVGs. Each of those files opens with a comment stating which subset it covers and what
+was deliberately left out; extend them there rather than reaching for a library. The one
+exception is Reka UI, which backs `QuantityInput` and `CurrencyInput`: its headless
+`NumberField` provides keyboard stepping, press-and-hold, clamping and the ARIA wiring, and it
+ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 kB of JS plus
+633 kB of icon fonts for the eight components this app used, and PrimeTek moved the packages
+off MIT with their next majors.
+
+Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
+touch on a tablet.
+
 ## Testing
 
 - **Unit tests** (`*Test.kt`): Use `@QuarkusTest`, test individual endpoints in isolation.
@@ -149,6 +162,12 @@ Located in `src/main/webui/`. When running `./mvnw quarkus:dev`, the frontend is
 
 ## Code Conventions
 
+- **English only, everywhere** — this is a public MIT repository. Code, comments, KDoc/JSDoc,
+  commit messages, branch names, pull request titles and descriptions, Markdown files and log
+  messages are written in English, no matter which language the issue, the ticket or the
+  conversation that triggered the change was held in. The only German text in the repository is
+  user-facing data: the label values in `data/config_de.properties` and the fixtures in
+  `src/main/webui/src/**/__tests__/` that stand in for a German configuration.
 - **Kotlin only** — no Java source files
 - Follow Kotlin idioms (data classes, extension functions, `lateinit` for injected fields)
 - JAX-RS endpoints use `@Path`, `@ApplicationScoped` for services (all-open plugin configured)
