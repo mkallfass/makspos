@@ -1,20 +1,21 @@
 <template>
   <div class="app-container">
-    <Toolbar>
+    <AppToolbar>
       <template #center>
         <div class="font-bold text-xl">{{ getLabel('app.title') }}</div>
       </template>
       <template #end>
-        <Button
+        <AppButton
           aria-controls="overlay_menu"
           aria-haspopup="true"
-          icon="pi pi-bars"
           type="button"
           @click="toggle"
-        />
+        >
+          <template #icon><span class="pi pi-bars" /></template>
+        </AppButton>
         <Menu id="overlay_menu" ref="menu" :model="items" :popup="true" />
       </template>
-    </Toolbar>
+    </AppToolbar>
 
     <!-- Content -->
     <div>
@@ -22,11 +23,11 @@
     </div>
 
     <!-- Footer -->
-    <Toolbar>
+    <AppToolbar>
       <template #center>
         <div>{{ getLabel('app.footer') }}</div>
       </template>
-    </Toolbar>
+    </AppToolbar>
   </div>
 </template>
 
@@ -35,6 +36,8 @@ import { ref } from 'vue'
 import { RouterView } from 'vue-router'
 import router from '@/router'
 import { getLabel } from '@/utils'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppToolbar from '@/components/ui/AppToolbar.vue'
 
 const menu = ref()
 const items = [

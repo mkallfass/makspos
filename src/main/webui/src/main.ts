@@ -5,13 +5,11 @@ import App from './App.vue'
 import router from './router'
 import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
-import Toolbar from 'primevue/toolbar'
 import Menu from 'primevue/menu'
 import Card from 'primevue/card'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
 
 import './assets/main.css'
 import 'primeicons/primeicons.css'
@@ -38,8 +36,6 @@ app.use(PrimeVue, {
 // single-word and partly reserved HTML names by design; renaming them here would break
 // every template that uses them, so both naming rules are switched off for this block.
 /* eslint-disable vue/multi-word-component-names, vue/no-reserved-component-names */
-app.component('Toolbar', Toolbar)
-app.component('Button', Button)
 app.component('Menu', Menu)
 app.component('Card', Card)
 app.component('DataTable', DataTable)
