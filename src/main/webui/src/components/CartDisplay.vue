@@ -1,10 +1,6 @@
 <template>
   <AppCard>
-    <template #title>
-      <div class="bg-surface-50 dark:bg-surface-950 font-bold text-xl">
-        {{ getLabel('cart.title') }}
-      </div>
-    </template>
+    <template #title>{{ getLabel('cart.title') }}</template>
     <template #content>
       <AppTable :value="cartLineItems" :columns="columns">
         <template #cell-price="{ row }">{{ formatCurrency(row.price) }}</template>

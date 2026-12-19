@@ -1,21 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import PrimeVue from 'primevue/config'
-import Card from 'primevue/card'
-import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
 import PaymentDisplay from '@/components/PaymentDisplay.vue'
 import { usePosStore } from '@/stores/pos.store'
 import { lineItem, setNavigatorLanguage, storeConfig } from '@/__tests__/fixtures'
 
-const mountPayment = () =>
-  mount(PaymentDisplay, {
-    global: {
-      plugins: [PrimeVue],
-      components: { Card, InputNumber, Button }
-    }
-  })
+const mountPayment = () => mount(PaymentDisplay)
 
 /** Puts a single item worth `total` into the cart and lets the getter compute the total. */
 const fillCart = (store: ReturnType<typeof usePosStore>, total: number) => {
