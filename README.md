@@ -24,8 +24,8 @@ Inventory management, electronic payment or tax functions are currently not impl
 - Frontend
   - [TypeScript](https://www.typescriptlang.org/)
   - [Vue](https://vuejs.org/)
-  - [PrimeVue](https://primevue.org/)
   - [TailwindCSS](https://tailwindcss.com/)
+  - [Reka UI](https://reka-ui.com/)
 
 # Setup from source
 
