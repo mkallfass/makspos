@@ -1,5 +1,5 @@
 <template>
-  <Card>
+  <AppCard>
     <template #title>
       <div class="bg-surface-50 dark:bg-surface-950 font-bold text-xl">
         {{ getLabel('cart.title') }}
@@ -33,13 +33,14 @@
         </template>
       </DataTable>
     </template>
-  </Card>
+  </AppCard>
 </template>
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import { usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
+import AppCard from '@/components/ui/AppCard.vue'
 
 const posStore = usePosStore()
 const { cartLineItems } = storeToRefs(posStore)
