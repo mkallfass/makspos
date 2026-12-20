@@ -199,7 +199,8 @@ deliberate tap.
   picked up as the sibling of its label; that structural knowledge lives in `e2e/support/pages.ts`
   and nowhere else.
   A test marked `test.fail()` pins a known defect: it has to fail, and reports as a failure once
-  it passes. There is one, see `order.spec.ts`.
+  it passes — so fixing the defect means removing the marker. There is one, in `order.spec.ts`
+  for PRIVAT-937.
 
 ## Code Conventions
 

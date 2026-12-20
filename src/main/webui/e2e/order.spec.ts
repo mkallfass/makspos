@@ -78,7 +78,7 @@ test.describe('taking an order', () => {
    * so the first tap afterwards lands on 0 and the product misses the cart — on a till
    * that is a product sold and not charged for. The second tap puts one in.
    *
-   * Expected to fail until that is fixed; it reports as a failure once it passes again.
+   * Expected to fail until PRIVAT-937 is fixed; it reports as a failure once it passes.
    */
   test.fail('takes the next order straight after one was sent', async ({ orderPage }) => {
     await orderPage.add('Hot Dog', 2)
