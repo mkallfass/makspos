@@ -1,6 +1,13 @@
 name: maven build
 
-on: [push]
+# Pushes to the long-lived branches build and publish; every other change is tested through its
+# pull request, where GitHub runs the jobs against the merge result rather than the branch tip.
+# Feature branches therefore get their CI from the PR and not twice.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
 
 jobs:
   webui-tests:
@@ -72,15 +79,23 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+      # Only the publishing run needs the registry. A pull request from a fork gets a read-only
+      # token and no secrets, so a login step there would fail before a single test ran.
       - name: Log in to the ghcr.io container registry
+        if: github.event_name == 'push'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # -DskipITs=false: integration tests are off by default, so without this the packaged
-      # artifact would never be smoke-tested and IT regressions would go unnoticed
+      # artifact would never be smoke-tested and IT regressions would go unnoticed.
+      # The image is built but not pushed, so this job is a required check a fork PR can pass.
+      - name: Build and test with Maven
+        if: github.event_name == 'pull_request'
+        run: ./mvnw --batch-mode --update-snapshots -DskipITs=false -Dquarkus.container-image.build=true verify
       - name: Build, deploy and push container image with Maven
+        if: github.event_name == 'push'
         run: ./mvnw --batch-mode --update-snapshots -DskipITs=false -Dquarkus.container-image.build=true -Dquarkus.container-image.push=true deploy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

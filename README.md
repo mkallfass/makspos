@@ -92,6 +92,23 @@ The orders are stored in the [JSON Lines](https://jsonlines.org) file `<data>/or
 
 # Development
 
+## Working on develop
+
+`develop` is the working branch and is protected by the repository ruleset
+*develop: test the merge result*: it cannot be pushed to directly, force-pushed or deleted.
+Every change arrives through a pull request that needs three green checks — `webui-tests`,
+`webui-e2e` and `build` — **and** a branch that is up to date with `develop`.
+
+The second requirement is the one that matters. Two pull requests that were green on their own
+can still break `develop`, because the checks ran on each branch, never on the merge of the
+two. Requiring the branch to be up to date makes GitHub withhold the merge button until the
+branch has pulled `develop` in, and that push runs the three checks against the result that
+will actually land.
+
+So: branch off `develop`, open a pull request, and if `develop` moved meanwhile, update the
+branch and let the checks run again — a red run after someone else merged is a real conflict,
+not a flake. A release is the one exception, see [Build release](#build-release).
+
 ## Running the application in dev mode for live coding
 
 ```shell script
@@ -105,6 +122,10 @@ Open on localhost
 
 
 ## Build release
+
+jgitflow merges and pushes to `develop` and `main` itself, which the ruleset on `develop`
+rejects. Set that ruleset to *Disabled* under Settings → Rules for the duration of the release
+and back to *Active* afterwards.
 
 ```shell script
 mvn external.atlassian.jgitflow:jgitflow-maven-plugin:1.0-m5.1:release-start -DautoVersionSubmodules=true -DupdateDependencies=true -DreleaseVersion=1.0.0 -DdevelopmentVersion=1.1.0-SNAPSHOT
