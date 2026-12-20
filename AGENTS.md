@@ -213,6 +213,9 @@ quantity swallowed the first tap of the next order (PRIVAT-937).
   Where a value has no accessible name — the cart total, the change, the statistics tiles — it is
   picked up as the sibling of its label; that structural knowledge lives in `e2e/support/pages.ts`
   and nowhere else.
+  The fake config carries `productLayout` like the real one, so the suite drives the layout the
+  app ships with: the tile grid. A change to the catalogue markup therefore shows up here, and
+  `ProductList` stays the business of its unit spec.
   A test marked `test.fail()` pins a known defect: it has to fail, and reports as a failure once
   it passes — so fixing the defect means removing the marker. There is none at the moment.
 

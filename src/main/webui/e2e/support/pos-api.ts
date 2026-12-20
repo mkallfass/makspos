@@ -54,6 +54,7 @@ export interface ApiOrderStatistics {
 export interface ApiConfig {
   currency: string
   paymentPresets: number[]
+  productLayout: string
   labels: Record<string, string>
 }
 
@@ -95,9 +96,15 @@ export const LABELS: Record<string, string> = {
   'statistics.revenue': 'Revenue'
 }
 
+/**
+ * The config the app is shipped with, down to the layout: `data/config.properties` says
+ * `productLayout=grid`, so that is what the suite drives. `ProductList`, the table layout
+ * for a till with a mouse and a keyboard, has its own unit specs.
+ */
 export const CONFIG: ApiConfig = {
   currency: 'EUR',
   paymentPresets: [5, 10, 20],
+  productLayout: 'grid',
   labels: LABELS
 }
 
