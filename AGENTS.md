@@ -132,6 +132,12 @@ off MIT with their next majors.
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
 touch on a tablet.
 
+The cart is not a read-out: every line in `CartDisplay` carries the `QuantityInput` spinner and
+a remove button, so a mistap is corrected where it shows up. Both go through the store actions
+`setQuantity` / `removeFromCart`, which clamp to `maxQuantity`; the cart spinner stops at 1,
+because a line reaching 0 leaves the cart immediately and dropping one is the remove button's
+deliberate tap.
+
 ## Testing
 
 - **Unit tests** (`*Test.kt`): Use `@QuarkusTest`, test individual endpoints in isolation.
