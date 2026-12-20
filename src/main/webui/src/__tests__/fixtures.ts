@@ -15,6 +15,9 @@ export const configJson = {
     'cart.price': 'Preis',
     'cart.total': 'Summe',
     'cart.remove': 'Entfernen',
+    'productlist.name': 'Speisen und Getränke',
+    'productlist.price': 'Preis',
+    'productlist.selection': 'Auswahl',
     'payment.title': 'Bezahlung',
     'payment.payed': 'Bezahlt',
     'payment.change': 'Rückgeld'
