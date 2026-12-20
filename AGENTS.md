@@ -130,7 +130,11 @@ ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 k
 off MIT with their next majors.
 
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
-touch on a tablet.
+touch on a tablet. The product catalogue follows from that: the order form shows `ProductGrid`,
+a tile per product where a tap anywhere adds one and the quantity rides along as a badge.
+`ProductList`, the table with one spinner per row, is still in the tree as the layout for mouse
+and keyboard, but nothing renders it — `OrderFormView` picks the grid, and the choice is not
+configurable yet.
 
 ## Testing
 
