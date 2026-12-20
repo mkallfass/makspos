@@ -75,7 +75,9 @@ describe('ProductGrid', () => {
     await tiles(wrapper)[0].trigger('click')
 
     expect(store.lineitems[0].quantity).toBe(2)
-    expect(store.lineitems[1].quantity).toBeUndefined()
+    // The untapped neighbour is a line of the catalogue too, standing at the zero
+    // `fetchProducts` gives every product.
+    expect(store.lineitems[1].quantity).toBe(0)
   })
 
   it('puts the current quantity on the tile as a badge', async () => {
