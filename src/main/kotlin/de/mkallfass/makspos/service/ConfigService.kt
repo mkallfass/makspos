@@ -1,6 +1,7 @@
 package de.mkallfass.makspos.service
 
 import de.mkallfass.makspos.domain.Config
+import de.mkallfass.makspos.domain.ProductLayout
 import io.quarkus.logging.Log
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.inject.Inject
@@ -13,6 +14,7 @@ class ConfigService {
     private val LABEL_PREFIX = "label."
     private val CURRENCY_KEY = "currency"
     private val PAYMENT_PRESETS_KEY = "paymentPresets"
+    private val PRODUCT_LAYOUT_KEY = "productLayout"
 
     @Inject
     lateinit var configRepository: ConfigRepository
@@ -29,7 +31,36 @@ class ConfigService {
                 labels[key.removePrefix(LABEL_PREFIX)] = bundle.getString(key)
             }
         }
-        return Config(currency = currency, paymentPresets = paymentPresets, labels = labels)
+        return Config(
+            currency = currency,
+            paymentPresets = paymentPresets,
+            productLayout = readProductLayout(bundle),
+            labels = labels
+        )
+    }
+
+    /**
+     * The layout the order form renders the product catalogue in.
+     *
+     * The key is optional: a config file written before the grid existed simply has none, and
+     * a till that never asked for the table does not need one either. Both cases — and a value
+     * that names no known layout — fall back to [ProductLayout.DEFAULT] instead of failing the
+     * whole config request over a single line.
+     */
+    fun readProductLayout(bundle: ResourceBundle): ProductLayout {
+        if (!bundle.containsKey(PRODUCT_LAYOUT_KEY)) {
+            return ProductLayout.DEFAULT
+        }
+        val configured = bundle.getString(PRODUCT_LAYOUT_KEY)
+        val layout = ProductLayout.of(configured)
+        if (layout == null) {
+            Log.warn(
+                "Unknown $PRODUCT_LAYOUT_KEY '$configured', using '${ProductLayout.DEFAULT.value}' instead. " +
+                    "Known layouts: " + ProductLayout.entries.joinToString { it.value }
+            )
+            return ProductLayout.DEFAULT
+        }
+        return layout
     }
 
     fun getConfig(language: String?): Config {

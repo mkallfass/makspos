@@ -67,6 +67,20 @@ File format:
 
 Localizable configuration of the Webapp include all labels/texts displayed in the UI.
 
+Besides the labels the file carries the currency, the payment presets and the layout of the
+product catalogue on the order form:
+
+```properties
+productLayout=grid
+```
+
+| Value | Catalogue |
+|---|---|
+| `grid` (default) | One tile per product; a tap anywhere on the tile adds one, press and hold corrects the quantity. The layout for a till operated by touch. |
+| `list` | A table with one row and one quantity spinner per product, for a till driven with a mouse and a keyboard. |
+
+A missing key or an unknown value falls back to `grid`.
+
 ### Quarkus application properties (`src/main/resources/application.properties`)
 The Quarkus [application.properties](./src/main/resources/application.properties) contains the configuration of the Quarkus backend.
 
