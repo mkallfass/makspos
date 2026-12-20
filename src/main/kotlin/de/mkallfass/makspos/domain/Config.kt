@@ -23,6 +23,14 @@ data class Config(
     @field:JsonProperty("paymentPresets")
     var paymentPresets: List<Number>,
 
+    @Schema(
+        name = "productLayout",
+        required = true,
+        description = "The layout of the product catalogue on the order form"
+    )
+    @field:JsonProperty("productLayout")
+    var productLayout: ProductLayout,
+
     @Schema(name = "labels", required = true, description = "The labels for the ui")
     @field:JsonProperty("labels")
     var labels: Map<String, String>

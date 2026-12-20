@@ -8,8 +8,9 @@
   right-click / context tap) swaps it for the `QuantityInput` spinner, so a mistap can be
   counted back down or typed over. A tap outside closes the spinner again.
 
-  `ProductList` still holds the old table layout; which of the two the order form uses is
-  wired up there.
+  `ProductList` holds the table layout for a till driven with a mouse and a keyboard. Which of
+  the two the order form renders is the `productLayout` key in `<data>/config.properties`; this
+  grid is what it falls back to.
 -->
 <template>
   <AppCard>
