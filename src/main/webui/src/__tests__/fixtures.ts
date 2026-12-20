@@ -13,6 +13,7 @@ export const configJson = {
     'cart.name': 'Artikel',
     'cart.price': 'Preis',
     'cart.total': 'Summe',
+    'cart.remove': 'Entfernen',
     'payment.title': 'Bezahlung',
     'payment.payed': 'Bezahlt',
     'payment.change': 'Rückgeld'
