@@ -235,5 +235,30 @@ quantity swallowed the first tap of the next order (PRIVAT-937).
 
 ## CI/CD
 
-- **GitHub Actions**: `.github/workflows/maven-build.yml` — builds and tests on every push/PR
+- **GitHub Actions**: `.github/workflows/maven-build.yml` — three jobs, `webui-tests`,
+  `webui-e2e` and `build`. They run on a pull request against `main`/`develop` and on a push to
+  those two branches, and nowhere else: a feature branch gets its checks from its pull request,
+  so nothing runs twice. Publishing is a push-only concern — the ghcr.io login, the Maven
+  `deploy` and the image push are gated on `github.event_name == 'push'`, while a pull request
+  runs `verify` and builds the image without pushing it. That is what lets `build` be a required
+  check on a fork pull request, where the token is read-only and no secret is handed out.
 - **Distribution**: Artifacts published to GitHub Packages (`https://maven.pkg.github.com/mkallfass/makspos`)
+
+## Merging into develop
+
+`develop` is protected by the repository ruleset *develop: test the merge result*: no direct
+push, no force-push, no deletion. A change lands through a pull request that needs the three
+checks green **and** a branch that is up to date with `develop`.
+
+The up-to-date requirement is the reason the ruleset exists. Two pull requests, each green on
+its own branch, broke `develop` twice within a day (PRIVAT-940): the grid became the default
+layout while an end-to-end suite for the table layout was in flight, and `fetchProducts` moved
+to `quantity: 0` while a spec still expected `undefined`. Neither merge result was ever tested.
+Requiring the branch to be up to date makes GitHub withhold the merge button until the branch
+has pulled `develop` in, and that push re-runs the three checks against what will land.
+
+For work in this repository that means: commit on a branch, open a pull request, and expect
+`git push origin develop` to be rejected. If `develop` moved while the pull request was open,
+update the branch rather than merging past the red check. A jgitflow release pushes to
+`develop` directly and is the one case where the ruleset has to be set to *Disabled* in
+Settings → Rules for the duration of the release.
