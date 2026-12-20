@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import type { LineItem, Order, OrderStatistics } from '@/models/pos.model'
 
+/** Ceiling for a single line — the same bound every quantity spinner in the app uses. */
+export const maxQuantity = 99
+
 interface State {
   lineitems: LineItem[]
   total: number
@@ -46,6 +49,22 @@ export const usePosStore = defineStore('posStore', {
     }
   },
   actions: {
+    /**
+     * Sets the quantity of one product, clamped to whole numbers between 0 and
+     * `maxQuantity`. A quantity of 0 is what keeps a product out of the cart, so this is
+     * also how a line is dropped again — `removeFromCart` only names that intent.
+     */
+    setQuantity(id: number, quantity: number) {
+      const item = this.lineitems.find((lineitem) => lineitem.id === id)
+      if (!item) {
+        return
+      }
+      item.quantity = Math.min(Math.max(Math.trunc(quantity) || 0, 0), maxQuantity)
+      item.total = item.quantity * item.price
+    },
+    removeFromCart(id: number) {
+      this.setQuantity(id, 0)
+    },
     fetchProducts() {
       fetch('/api/products')
         .then((response) => {
