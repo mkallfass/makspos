@@ -140,6 +140,11 @@ inside that column is the cart: `AppCard` lets a capped card scroll its content 
 the cart total stays readable however long the cart gets. That is why `AppTable` uses
 `border-separate`: a collapsed border belongs to the table and scrolls out from under a
 stuck row. Below `lg` the blocks stack and the page scrolls as a whole.
+The cart is not a read-out: every line in `CartDisplay` carries the `QuantityInput` spinner and
+a remove button, so a mistap is corrected where it shows up. Both go through the store actions
+`setQuantity` / `removeFromCart`, which clamp to `maxQuantity`; the cart spinner stops at 1,
+because a line reaching 0 leaves the cart immediately and dropping one is the remove button's
+deliberate tap.
 
 ## Testing
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { usePosStore } from '@/stores/pos.store'
+import { maxQuantity, usePosStore } from '@/stores/pos.store'
 import type { LineItem, OrderStatistics } from '@/models/pos.model'
 import { lineItem } from '@/__tests__/fixtures'
 
@@ -85,6 +85,64 @@ describe('pos store', () => {
       store.lineitems[0].quantity = 4
       expect(store.cartLineItems[0].total).toBe(14)
       expect(store.total).toBe(14)
+    })
+  })
+
+  describe('setQuantity', () => {
+    const stocked = () => {
+      const store = usePosStore()
+      store.lineitems = products.map((product) => ({ ...product }))
+      return store
+    }
+
+    it('sets the quantity of one product and its line total', () => {
+      const store = stocked()
+
+      store.setQuantity(2, 3)
+
+      expect(store.lineitems[1]).toMatchObject({ name: 'Wurst', quantity: 3, total: 6 })
+      expect(store.cartLineItems.map((item) => item.name)).toEqual(['Wurst'])
+    })
+
+    it('clamps to whole numbers between zero and the ceiling', () => {
+      const store = stocked()
+
+      store.setQuantity(1, -4)
+      expect(store.lineitems[0].quantity).toBe(0)
+
+      store.setQuantity(1, maxQuantity + 10)
+      expect(store.lineitems[0].quantity).toBe(maxQuantity)
+
+      store.setQuantity(1, 2.7)
+      expect(store.lineitems[0].quantity).toBe(2)
+
+      store.setQuantity(1, Number.NaN)
+      expect(store.lineitems[0].quantity).toBe(0)
+    })
+
+    it('ignores a product that is not in the catalogue', () => {
+      const store = stocked()
+
+      store.setQuantity(99, 5)
+
+      expect(store.cartLineItems).toEqual([])
+    })
+  })
+
+  describe('removeFromCart', () => {
+    it('takes the line out of the cart and off the total', () => {
+      const store = usePosStore()
+      store.lineitems = [
+        { ...products[0], quantity: 2 },
+        { ...products[2], quantity: 3 }
+      ]
+
+      store.removeFromCart(products[0].id)
+
+      expect(store.cartLineItems.map((item) => item.name)).toEqual(['Brezel'])
+      expect(store.total).toBe(4.5)
+      // The product stays in the catalogue, only its quantity is gone.
+      expect(store.lineitems).toHaveLength(2)
     })
   })
 
