@@ -13,6 +13,8 @@ export const usePosStore = defineStore('posStore', {
     ({
       lineitems: [] as LineItem[],
       total: 0,
+      // Without an initial value the currency field starts out blank instead of showing 0.
+      givenAmount: 0,
       orderStatistics: {
         orderCount: 0,
         overallRevenue: 0,

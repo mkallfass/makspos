@@ -3,14 +3,21 @@
     <template #title>{{ getLabel('cart.title') }}</template>
     <template #content>
       <AppTable :value="cartLineItems" :columns="columns">
-        <template #cell-price="{ row }">{{ formatCurrency(row.price) }}</template>
-        <template #cell-total="{ row }">{{ formatCurrency(row.total) }}</template>
+        <template #cell-name="{ row }">
+          <span class="font-medium">{{ row.name }}</span>
+        </template>
+        <template #cell-price="{ row }">
+          <span class="tabular-nums">{{ formatCurrency(row.price) }}</span>
+        </template>
+        <template #cell-total="{ row }">
+          <span class="tabular-nums">{{ formatCurrency(row.total) }}</span>
+        </template>
         <template #footer>
-          <tr class="bg-slate-100 font-bold text-xl">
-            <td class="border border-slate-200 px-3 py-3" colspan="2">
+          <tr class="bg-slate-50 text-xl font-bold">
+            <td class="border-t-2 border-slate-300 px-4 py-3" colspan="2">
               {{ getLabel('cart.total') }}
             </td>
-            <td class="border border-slate-200 px-3 py-3 text-right" colspan="2">
+            <td class="border-t-2 border-slate-300 px-4 py-3 text-right tabular-nums" colspan="2">
               {{ formatCurrency(posStore.total) }}
             </td>
           </tr>
@@ -32,9 +39,9 @@ const posStore = usePosStore()
 const { cartLineItems } = storeToRefs(posStore)
 
 const columns: TableColumn<LineItem>[] = [
-  { field: 'quantity', header: String(getLabel('cart.quantity')), width: '10%' },
-  { field: 'name', header: String(getLabel('cart.name')), width: '70%' },
-  { field: 'price', header: String(getLabel('cart.price')), width: '10%', align: 'right' },
-  { field: 'total', header: String(getLabel('cart.total')), width: '10%', align: 'right' }
+  { field: 'quantity', header: String(getLabel('cart.quantity')), align: 'center' },
+  { field: 'name', header: String(getLabel('cart.name')), width: '100%' },
+  { field: 'price', header: String(getLabel('cart.price')), align: 'right' },
+  { field: 'total', header: String(getLabel('cart.total')), align: 'right' }
 ]
 </script>

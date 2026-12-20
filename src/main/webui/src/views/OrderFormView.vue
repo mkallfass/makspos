@@ -1,14 +1,12 @@
 <template>
-  <main>
-    <div class="grid grid-cols-12 gap-4">
-      <div class="col-span-12 lg:col-span-6">
-        <ProductList />
-      </div>
-      <div class="col-span-12 lg:col-span-6">
-        <CartDisplay />
-        <PaymentDisplay />
-        <OrderDisplay />
-      </div>
+  <main class="grid grid-cols-12 gap-4">
+    <div class="col-span-12 lg:col-span-7">
+      <ProductList />
+    </div>
+    <div class="col-span-12 flex flex-col gap-4 lg:col-span-5">
+      <CartDisplay />
+      <PaymentDisplay />
+      <OrderDisplay />
     </div>
   </main>
 </template>
