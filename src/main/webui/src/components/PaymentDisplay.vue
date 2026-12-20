@@ -2,13 +2,18 @@
   <AppCard>
     <template #title>{{ getLabel('payment.title') }}</template>
     <template #content>
-      <div class="grid grid-cols-12 gap-4 font-bold text-xl">
-        <div class="col-span-6">{{ getLabel('payment.payed') }}</div>
-        <div class="col-span-6 md:col-start-10 md:col-span-3">
-          <CurrencyInput v-model="posStore.givenAmount" :currency="getConfig().currency" />
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-xl font-bold">{{ getLabel('payment.payed') }}</span>
+          <div class="w-44">
+            <CurrencyInput v-model="posStore.givenAmount" :currency="getConfig().currency" />
+          </div>
         </div>
-        <div v-for="p in getConfig().paymentPresets" :key="p" class="col-span-4 xl:col-span-2">
+
+        <div class="grid grid-cols-3 gap-2">
           <AppButton
+            v-for="p in getConfig().paymentPresets"
+            :key="p"
             :label="formatCurrency(p)"
             rounded
             severity="secondary"
@@ -16,13 +21,15 @@
             @click="posStore.givenAmount = p"
           />
         </div>
-        <div class="col-span-6">{{ getLabel('payment.change') }}</div>
-        <div
-          class="col-span-6"
-          :class="{ 'text-red-500': returnAmount < 0 }"
-          style="text-align: right"
-        >
-          {{ formatCurrency(returnAmount) }}
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
+          <span class="text-xl font-bold">{{ getLabel('payment.change') }}</span>
+          <span
+            class="text-2xl font-bold tabular-nums"
+            :class="returnAmount < 0 ? 'text-red-500' : 'text-emerald-600'"
+          >
+            {{ formatCurrency(returnAmount) }}
+          </span>
         </div>
       </div>
     </template>

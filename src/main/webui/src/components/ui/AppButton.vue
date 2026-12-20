@@ -5,7 +5,8 @@
   text and link variants, badges, ripple.
 
   `min-h-11` keeps the button at 44 px — the minimum tap target on the tablet the till is
-  operated on.
+  operated on. `secondary` is outlined rather than filled: a filled grey disappeared
+  against the page background once the order actions moved out of a card.
 -->
 <script lang="ts" setup>
 withDefaults(
@@ -26,7 +27,7 @@ withDefaults(
     :class="[
       rounded ? 'rounded-full' : 'rounded-md',
       severity === 'secondary'
-        ? 'bg-slate-100 text-slate-900 hover:bg-slate-200 active:bg-slate-300'
+        ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100'
         : 'bg-sky-600 text-white hover:bg-sky-700 active:bg-sky-800'
     ]"
   >
