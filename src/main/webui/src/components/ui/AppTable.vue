@@ -1,11 +1,20 @@
 <!--
   Tailwind replacement for `primevue/datatable` plus `primevue/column`. Covers the subset
-  this app uses: columns with a header, optional per-column sorting, cell slots and a
-  footer. Deliberately left out because nothing uses them: filtering, paging, selection,
-  virtualisation, column groups.
+  this app uses: columns with a header, optional per-column sorting, cell slots, a footer
+  and an empty state. Deliberately left out because nothing uses them: filtering, paging,
+  selection, virtualisation, column groups.
 
   A `cell-<field>` slot overrides the content of that column and receives the row as
-  `row`; without a slot the raw value is printed.
+  `row`; without a slot the raw value is printed. The `empty` slot replaces the single
+  row shown while there is no data.
+
+  The table draws no outer border: every table in this app sits inside an `AppCard`, and
+  a second frame right inside the card's one read as a box in a box. The grid lines
+  between cells stay — only the outermost edge is the card's job.
+
+  The wrapper scrolls horizontally. The cart sits in a narrow column, and four columns
+  of amounts outgrow it before the viewport gets narrow enough for a layout switch;
+  scrolling beats a clipped total.
 -->
 <script lang="ts" setup generic="T extends object">
 import { computed, ref } from 'vue'
@@ -77,47 +86,57 @@ const ariaSort = (column: TableColumn<T>) => {
 </script>
 
 <template>
-  <table class="w-full border-collapse border border-slate-200 text-left">
-    <thead>
-      <tr class="bg-slate-100">
-        <th
-          v-for="column in columns"
-          :key="column.field"
-          :aria-sort="ariaSort(column)"
-          class="border border-slate-200 px-3 py-3 font-semibold"
-          :class="alignClass(column)"
-          :style="column.width ? { width: column.width } : undefined"
-        >
-          <button
-            v-if="column.sortable"
-            type="button"
-            class="inline-flex min-h-11 w-full items-center gap-1 focus-visible:outline-2"
-            :class="justifyClass(column)"
-            @click="toggleSort(column)"
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-left">
+      <thead>
+        <tr class="bg-slate-50 text-slate-700">
+          <th
+            v-for="column in columns"
+            :key="column.field"
+            :aria-sort="ariaSort(column)"
+            class="border-b border-slate-200 px-3 py-3 font-semibold whitespace-nowrap [&:not(:last-child)]:border-r"
+            :class="alignClass(column)"
+            :style="column.width ? { width: column.width } : undefined"
           >
-            {{ column.header }}
-            <span aria-hidden="true" class="text-xs">
-              {{ sortField !== column.field ? '↕' : sortDirection === 'asc' ? '↑' : '↓' }}
-            </span>
-          </button>
-          <template v-else>{{ column.header }}</template>
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="(row, index) in rows" :key="index" class="odd:bg-white even:bg-slate-50">
-        <td
-          v-for="column in columns"
-          :key="column.field"
-          class="border border-slate-200 px-3 py-3"
-          :class="alignClass(column)"
-        >
-          <slot :name="`cell-${column.field}`" :row="row">{{ fieldValue(row, column.field) }}</slot>
-        </td>
-      </tr>
-    </tbody>
-    <tfoot v-if="$slots.footer">
-      <slot name="footer" />
-    </tfoot>
-  </table>
+            <button
+              v-if="column.sortable"
+              type="button"
+              class="inline-flex min-h-11 w-full items-center gap-1 focus-visible:outline-2"
+              :class="justifyClass(column)"
+              @click="toggleSort(column)"
+            >
+              {{ column.header }}
+              <span aria-hidden="true" class="text-xs">
+                {{ sortField !== column.field ? '↕' : sortDirection === 'asc' ? '↑' : '↓' }}
+              </span>
+            </button>
+            <template v-else>{{ column.header }}</template>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(row, index) in rows" :key="index" class="odd:bg-white even:bg-slate-50/70">
+          <td
+            v-for="column in columns"
+            :key="column.field"
+            class="border-b border-slate-200 px-3 py-2 [&:not(:last-child)]:border-r"
+            :class="alignClass(column)"
+          >
+            <slot :name="`cell-${column.field}`" :row="row">{{ fieldValue(row, column.field) }}</slot>
+          </td>
+        </tr>
+        <tr v-if="rows.length === 0">
+          <td
+            :colspan="columns.length"
+            class="border-b border-slate-200 px-3 py-6 text-center text-slate-400"
+          >
+            <slot name="empty">—</slot>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot v-if="$slots.footer">
+        <slot name="footer" />
+      </tfoot>
+    </table>
+  </div>
 </template>
