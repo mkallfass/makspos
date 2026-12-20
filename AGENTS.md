@@ -22,7 +22,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 | Health | SmallRye Health |
 | Metrics | Micrometer + Prometheus registry |
 | Container | Jib (quarkus-container-image-jib) |
-| Testing | JUnit 5 + REST Assured (Kotlin extensions) + Cypress |
+| Testing | JUnit 5 + REST Assured (Kotlin extensions) + Vitest + Playwright |
 | Distribution | GitHub Packages |
 
 ## Repository Structure
@@ -61,6 +61,10 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 # Run frontend unit tests (from src/main/webui)
 npm run test:unit          # single run, as used in CI
 npm run test:unit:watch    # interactive watch mode
+
+# Run frontend end-to-end tests (from src/main/webui)
+npm run test:e2e           # builds the frontend, serves it and drives it in Chromium
+npm run test:e2e:ui        # the same suite in Playwright's interactive runner
 
 # Build
 ./mvnw clean package
@@ -188,7 +192,22 @@ deliberate tap.
 - **Frontend unit tests** (Vitest + jsdom): specs live in `src/main/webui/src/**/__tests__/*.spec.ts`,
   shared fixtures in `src/__tests__/fixtures.ts`. They run in their own `webui-tests` CI job —
   Quinoa builds the frontend during the Maven build but does not run its tests.
-- **Frontend E2E tests** (Cypress): `src/main/webui/cypress/`, run with `npm run test:e2e`.
+- **Frontend end-to-end tests** (Playwright): specs in `src/main/webui/e2e/`, run with
+  `npm run test:e2e` in their own `webui-e2e` CI job. `playwright.config.ts` builds the frontend
+  and serves it with `vite preview`; the first run needs the browser once
+  (`npx playwright install chromium`). Playwright rather than Cypress because Cypress needs an X
+  server even for a headless run (PRIVAT-935).
+  The backend is faked per test in `e2e/support/pos-api.ts` — an in-memory stand-in for the four
+  JSON endpoints that keeps the orders it is sent, so a whole shift can be walked through without
+  a JVM, a packaged jar or a data directory. It mirrors `OrderService` where the UI would notice:
+  line totals, order total and statistics are recalculated from the catalogue. The REST contract
+  and the files behind it stay the business of the Kotlin tests.
+  Where a value has no accessible name — the cart total, the change, the statistics tiles — it is
+  picked up as the sibling of its label; that structural knowledge lives in `e2e/support/pages.ts`
+  and nowhere else.
+  A test marked `test.fail()` pins a known defect: it has to fail, and reports as a failure once
+  it passes — so fixing the defect means removing the marker. There is one, in `order.spec.ts`
+  for PRIVAT-937.
 
 ## Code Conventions
 
