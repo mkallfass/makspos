@@ -130,11 +130,14 @@ ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 k
 off MIT with their next majors.
 
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
-touch on a tablet. The product catalogue follows from that: the order form shows `ProductGrid`,
-a tile per product where a tap anywhere adds one and the quantity rides along as a badge.
-`ProductList`, the table with one spinner per row, is still in the tree as the layout for mouse
-and keyboard, but nothing renders it — `OrderFormView` picks the grid, and the choice is not
-configurable yet.
+touch on a tablet. The product catalogue follows from that: `ProductGrid` shows a tile per
+product where a tap anywhere adds one and the quantity rides along as a badge, while
+`ProductList` keeps the table with one spinner per row for a till driven with a mouse and a
+keyboard. Which one `OrderFormView` renders is the `productLayout` key in
+`<data>/config.properties` — `grid` (the default) or `list`. A missing or unknown value falls
+back to the grid on both sides: `ConfigService.readProductLayout` never lets one line break the
+whole config request, and `getProductLayout` in `src/utils.ts` covers a config that never
+arrived.
 
 ## Testing
 

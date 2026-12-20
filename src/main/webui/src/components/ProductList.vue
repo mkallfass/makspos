@@ -1,8 +1,8 @@
 <!--
-  The product catalogue as a table, one row and one spinner per product. The order form uses
-  `ProductGrid` instead — the tile grid is the faster layout for touch. This component is kept
-  as the fallback for a till operated with a mouse or a keyboard; the choice between the two is
-  wired up in `OrderFormView` and is not configurable yet.
+  The product catalogue as a table, one row and one spinner per product — the layout for a till
+  operated with a mouse or a keyboard. A touch till wants `ProductGrid` instead, which is why
+  the grid is the default. `productLayout=list` in `<data>/config.properties` picks this one;
+  `OrderFormView` reads the key.
 -->
 <template>
   <AppCard>

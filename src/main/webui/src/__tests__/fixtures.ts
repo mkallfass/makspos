@@ -7,6 +7,7 @@ import type { LineItem } from '@/models/pos.model'
 export const configJson = {
   currency: 'EUR',
   paymentPresets: [5, 10, 20],
+  productLayout: 'grid',
   labels: {
     'cart.title': 'Bestellung',
     'cart.quantity': 'Menge',
