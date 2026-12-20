@@ -72,15 +72,12 @@ test.describe('taking an order', () => {
   })
 
   /**
-   * Pins a defect the suite turned up: `$reset()` reloads the catalogue from the API, and
-   * those products carry no `quantity` at all (see `data/products.json`). The spinner of
-   * the row is left with the quantity of the order just sent while its field goes blank,
-   * so the first tap afterwards lands on 0 and the product misses the cart — on a till
-   * that is a product sold and not charged for. The second tap puts one in.
-   *
-   * Expected to fail until PRIVAT-937 is fixed; it reports as a failure once it passes.
+   * A shift is one order after the other, and `placeOrder()` reloads the catalogue from
+   * the API — products without a quantity (see `data/products.json`). The store starts
+   * them at zero for exactly this moment; before it did, the first tap after an order
+   * landed on the quantity just sent and the product missed the cart (PRIVAT-937).
    */
-  test.fail('takes the next order straight after one was sent', async ({ orderPage }) => {
+  test('takes the next order straight after one was sent', async ({ orderPage }) => {
     await orderPage.add('Hot Dog', 2)
     await orderPage.placeOrder()
 
