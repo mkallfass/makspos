@@ -129,6 +129,15 @@ ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 k
 633 kB of icon fonts for the eight components this app used, and PrimeTek moved the packages
 off MIT with their next majors.
 
+`package.json` carries one `overrides` entry, pinning `glob` and `editorconfig` inside
+`js-beautify` to their current majors. `@vue/test-utils` pulls `js-beautify` in to format HTML
+in failure messages, and `js-beautify` still asks for `glob@^13`, which drags along a
+`minimatch` below 11.0.8 — four moderate advisories that upstream cannot resolve, since 2.0.3
+is already its latest release. The bumped packages are reachable only from `js-beautify`'s
+`cli.js`: `@vue/test-utils` inlines the beautifier sources into its own bundle and never loads
+the package, so nothing this app builds or tests touches that code. Drop the entry once
+`js-beautify` moves to `glob@^15` on its own.
+
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
 touch on a tablet.
 
