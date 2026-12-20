@@ -28,7 +28,7 @@ export const test = base.extend<PosFixtures>({
     const orderPage = new OrderPage(page)
     await orderPage.open()
     // The catalogue is fetched after mounting; waiting for it keeps that out of the specs.
-    await orderPage.catalogueRow(api.products[0].name).waitFor()
+    await orderPage.catalogueTile(api.products[0].name).waitFor()
     await use(orderPage)
   }
 })

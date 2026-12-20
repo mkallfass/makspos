@@ -52,11 +52,12 @@ export class OrderPage extends PosPage {
     await this.page.goto('/')
   }
 
-  /** The product catalogue — the table with the `Selection` column. */
+  /**
+   * The product catalogue — the tile grid the order form shows by default, titled with
+   * the `productlist.name` label. One list item per product, the tile itself a button.
+   */
   get catalogue(): Locator {
-    return this.page
-      .getByRole('table')
-      .filter({ has: this.page.getByRole('columnheader', { name: 'Selection' }) })
+    return this.card('Product').getByRole('list')
   }
 
   get cart(): Locator {
@@ -82,19 +83,20 @@ export class OrderPage extends PosPage {
     return this.payment.getByRole('spinbutton')
   }
 
-  catalogueRow(product: string): Locator {
-    return this.catalogue.getByRole('row').filter({ hasText: product })
+  /** The product's tile in the catalogue; its button carries name, price and selection. */
+  catalogueTile(product: string): Locator {
+    return this.catalogue.getByRole('listitem').filter({ hasText: product })
   }
 
   cartRow(product: string): Locator {
     return this.cart.getByRole('row').filter({ hasText: product })
   }
 
-  /** Taps the plus of the product's catalogue row, once per item. */
+  /** Taps the product's tile, once per item — a tap anywhere on it counts one up. */
   async add(product: string, quantity = 1): Promise<void> {
-    const plus = this.catalogueRow(product).getByRole('button', { name: 'Increase' })
+    const tile = this.catalogueTile(product).getByRole('button')
     for (let i = 0; i < quantity; i++) {
-      await plus.click()
+      await tile.click()
     }
   }
 
