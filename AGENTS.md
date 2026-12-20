@@ -129,6 +129,15 @@ ships no styles of its own. PrimeVue was dropped in PRIVAT-884 — it cost 781 k
 633 kB of icon fonts for the eight components this app used, and PrimeTek moved the packages
 off MIT with their next majors.
 
+`package.json` carries one `overrides` entry, pinning `glob` and `editorconfig` inside
+`js-beautify` to their current majors. `@vue/test-utils` pulls `js-beautify` in to format HTML
+in failure messages, and `js-beautify` still asks for `glob@^13`, which drags along a
+`minimatch` below 11.0.8 — four moderate advisories that upstream cannot resolve, since 2.0.3
+is already its latest release. The bumped packages are reachable only from `js-beautify`'s
+`cli.js`: `@vue/test-utils` inlines the beautifier sources into its own bundle and never loads
+the package, so nothing this app builds or tests touches that code. Drop the entry once
+`js-beautify` moves to `glob@^15` on its own.
+
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
 touch on a tablet. The product catalogue follows from that: `ProductGrid` shows a tile per
 product where a tap anywhere adds one and the quantity rides along as a badge, while
@@ -138,6 +147,20 @@ keyboard. Which one `OrderFormView` renders is the `productLayout` key in
 back to the grid on both sides: `ConfigService.readProductLayout` never lets one line break the
 whole config request, and `getProductLayout` in `src/utils.ts` covers a config that never
 arrived.
+
+On the order screen the catalogue is taller than a tablet screen, so from `lg` upwards the
+right column — cart, payment, order actions — is pinned to the top of the viewport and
+capped at its height while the catalogue scrolls past (`OrderFormView`). What gives way
+inside that column is the cart: `AppCard` lets a capped card scroll its content region, and
+`AppTable` scrolls its rows there with the column headers and the footer row standing, so
+the cart total stays readable however long the cart gets. That is why `AppTable` uses
+`border-separate`: a collapsed border belongs to the table and scrolls out from under a
+stuck row. Below `lg` the blocks stack and the page scrolls as a whole.
+The cart is not a read-out: every line in `CartDisplay` carries the `QuantityInput` spinner and
+a remove button, so a mistap is corrected where it shows up. Both go through the store actions
+`setQuantity` / `removeFromCart`, which clamp to `maxQuantity`; the cart spinner stops at 1,
+because a line reaching 0 leaves the cart immediately and dropping one is the remove button's
+deliberate tap.
 
 ## Testing
 
