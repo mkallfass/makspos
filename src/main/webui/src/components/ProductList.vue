@@ -1,3 +1,13 @@
+<!--
+  The product catalogue as a table: one row per product, with the same `QuantityInput`
+  spinner the cart uses.
+
+  The spinner is read-only towards the row — it reports a tap and `setQuantity` writes it,
+  the way `CartDisplay` does. A `v-model` straight onto `row.quantity` would write past the
+  store's clamping, and after an order it left the spinner holding the quantity just sent
+  while the reloaded catalogue showed nothing, so the first tap on the next order went to
+  the empty field instead of into the cart (PRIVAT-937).
+-->
 <template>
   <AppCard>
     <template #content>
@@ -12,10 +22,10 @@
         <template #cell-quantity="{ row }">
           <div class="flex justify-center">
             <QuantityInput
-              v-model="row.quantity"
-              :max="99"
+              :model-value="row.quantity"
+              :max="maxQuantity"
               :min="0"
-              @update:model-value="quantityChanged(row)"
+              @update:model-value="posStore.setQuantity(row.id, $event)"
             />
           </div>
         </template>
@@ -27,7 +37,7 @@
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import type { LineItem } from '@/models/pos.model'
-import { usePosStore } from '@/stores/pos.store'
+import { maxQuantity, usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppTable, { type TableColumn } from '@/components/ui/AppTable.vue'
@@ -48,8 +58,4 @@ const columns: TableColumn<LineItem>[] = [
 ]
 
 posStore.fetchProducts()
-
-const quantityChanged = (product: LineItem) => {
-  console.log('Quantity of ' + JSON.stringify(product) + ' changed')
-}
 </script>

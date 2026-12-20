@@ -159,6 +159,14 @@ a remove button, so a mistap is corrected where it shows up. Both go through the
 because a line reaching 0 leaves the cart immediately and dropping one is the remove button's
 deliberate tap.
 
+There is one list of lines behind both panels: the catalogue in `ProductList` and the cart are
+the same `lineitems` of `pos.store.ts`, a product with a quantity above 0 being a cart line. Both
+spinners therefore only report a tap and let `setQuantity` write it — a `v-model` onto the row
+would write past the clamping. `GET /api/products` answers products, without a quantity, so
+`fetchProducts` starts every line at 0 when it loads them. That load is also how the till is
+cleared — `$reset()` calls it, and both order buttons end there — so a line left without a
+quantity swallowed the first tap of the next order (PRIVAT-937).
+
 ## Testing
 
 - **Unit tests** (`*Test.kt`): Use `@QuarkusTest`, test individual endpoints in isolation.
@@ -199,8 +207,7 @@ deliberate tap.
   picked up as the sibling of its label; that structural knowledge lives in `e2e/support/pages.ts`
   and nowhere else.
   A test marked `test.fail()` pins a known defect: it has to fail, and reports as a failure once
-  it passes — so fixing the defect means removing the marker. There is one, in `order.spec.ts`
-  for PRIVAT-937.
+  it passes — so fixing the defect means removing the marker. There is none at the moment.
 
 ## Code Conventions
 
