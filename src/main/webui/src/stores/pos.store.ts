@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { LineItem, Order, OrderStatistics } from '@/models/pos.model'
+import type { LineItem, Order, OrderStatistics, Product } from '@/models/pos.model'
 
 /** Ceiling for a single line — the same bound every quantity spinner in the app uses. */
 export const maxQuantity = 99
@@ -65,6 +65,13 @@ export const usePosStore = defineStore('posStore', {
     removeFromCart(id: number) {
       this.setQuantity(id, 0)
     },
+    /**
+     * Loads the catalogue. `GET /api/products` answers plain products — there is no
+     * `quantity` and no `total` in `products.json` — while the store works with line
+     * items, so every product starts at zero here. Leaving that to the components would
+     * hand a spinner an `undefined` after every reload and lose the tap that follows it
+     * (PRIVAT-937).
+     */
     fetchProducts() {
       fetch('/api/products')
         .then((response) => {
@@ -76,8 +83,10 @@ export const usePosStore = defineStore('posStore', {
           }
           return response.json()
         })
-        .then((json) => {
-          this.$patch({ lineitems: json })
+        .then((json: Product[]) => {
+          this.$patch({
+            lineitems: json.map((product) => ({ ...product, quantity: 0, total: 0 }))
+          })
         })
         .catch((error) => {
           console.error('Error loading products:', error)
