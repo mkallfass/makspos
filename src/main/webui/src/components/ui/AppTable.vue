@@ -12,9 +12,19 @@
   a second frame right inside the card's one read as a box in a box. The grid lines
   between cells stay — only the outermost edge is the card's job.
 
-  The wrapper scrolls horizontally. The cart sits in a narrow column, and four columns
-  of amounts outgrow it before the viewport gets narrow enough for a layout switch;
-  scrolling beats a clipped total.
+  The wrapper scrolls, horizontally and vertically. The cart sits in a narrow column, and
+  four columns of amounts outgrow it before the viewport gets narrow enough for a layout
+  switch; scrolling beats a clipped total. Vertically the wrapper only ever scrolls where
+  something caps its height — it is a flex item of the card's content region, and a card
+  free to grow leaves it at its full height, so every table outside the pinned cart column
+  is laid out as before.
+
+  Where it does scroll, the head and the foot stay: the column headers and a total row are
+  what the rows underneath are read against, and a cart long enough to scroll is exactly
+  when the total matters. That is also why the table is `border-separate` rather than
+  `border-collapse`: a collapsed border belongs to the table and scrolls out from under a
+  stuck row. Every divider is drawn by exactly one cell anyway — bottom, and right except
+  in the last column — so separate borders look the same.
 -->
 <script lang="ts" setup generic="T extends object">
 import { computed, ref } from 'vue'
@@ -86,15 +96,15 @@ const ariaSort = (column: TableColumn<T>) => {
 </script>
 
 <template>
-  <div class="overflow-x-auto">
-    <table class="w-full border-collapse text-left">
-      <thead>
+  <div class="min-h-0 flex-auto overflow-auto">
+    <table class="w-full border-separate border-spacing-0 text-left">
+      <thead class="sticky top-0 z-10">
         <tr class="bg-slate-50 text-slate-700">
           <th
             v-for="column in columns"
             :key="column.field"
             :aria-sort="ariaSort(column)"
-            class="border-b border-slate-200 px-3 py-3 font-semibold whitespace-nowrap [&:not(:last-child)]:border-r"
+            class="border-b border-slate-200 bg-slate-50 px-3 py-3 font-semibold whitespace-nowrap [&:not(:last-child)]:border-r"
             :class="alignClass(column)"
             :style="column.width ? { width: column.width } : undefined"
           >
@@ -134,7 +144,7 @@ const ariaSort = (column: TableColumn<T>) => {
           </td>
         </tr>
       </tbody>
-      <tfoot v-if="$slots.footer">
+      <tfoot v-if="$slots.footer" class="sticky bottom-0 z-10">
         <slot name="footer" />
       </tfoot>
     </table>
