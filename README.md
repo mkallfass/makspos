@@ -167,6 +167,22 @@ npm run dev
 npm run build
 ```
 
+### Run Unit Tests with [Vitest](https://vitest.dev/)
+
+```sh
+npm run test:unit
+```
+
+### Run End-to-End Tests with [Playwright](https://playwright.dev/)
+
+The suite builds the frontend, serves it and drives it in a headless Chromium, which has to be
+installed once:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
