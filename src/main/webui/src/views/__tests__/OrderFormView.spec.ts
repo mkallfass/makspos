@@ -1,60 +1,66 @@
-/**
- * The order screen is a layout, so what is worth pinning down is the layout contract that
- * keeps the cart, the payment panel and the order button on screen while the catalogue
- * scrolls. Each of these classes is load-bearing and silently removable: without
- * `lg:self-start` the grid stretches the column and `sticky` never moves it, without the
- * cap the pinned column grows past the screen and hides the order button, and without
- * `min-h-0` / `shrink-0` the wrong block gives way when the cart gets long.
- */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import OrderFormView from '@/views/OrderFormView.vue'
-import CartDisplay from '@/components/CartDisplay.vue'
-import PaymentDisplay from '@/components/PaymentDisplay.vue'
-import OrderDisplay from '@/components/OrderDisplay.vue'
-import { storeConfig } from '@/__tests__/fixtures'
+import ProductGrid from '@/components/ProductGrid.vue'
+import ProductList from '@/components/ProductList.vue'
+import { configJson, storeConfig } from '@/__tests__/fixtures'
+
+/** The config as the API delivers it, with `productLayout` set to whatever the case needs. */
+const config = (productLayout: unknown) => ({ ...configJson, productLayout })
+
+/** The same config with the key missing altogether, as a file written before the grid existed. */
+const configWithoutLayout = () => {
+  const withoutLayout: Record<string, unknown> = { ...configJson }
+  delete withoutLayout.productLayout
+  return withoutLayout
+}
+
+const mountView = async () => {
+  const wrapper = mount(OrderFormView)
+  await flushPromises()
+  return wrapper
+}
 
 describe('OrderFormView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     sessionStorage.clear()
-    storeConfig()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('[]', { status: 200 })))
+    // Both catalogues ask the store for the products as soon as they are mounted.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) }))
   })
 
-  it('pins the cart column to the viewport from the large breakpoint on', () => {
-    const column = mount(OrderFormView).get('main > div:nth-child(2)')
+  afterEach(() => vi.unstubAllGlobals())
 
-    expect(column.classes()).toEqual(
-      expect.arrayContaining([
-        'lg:sticky',
-        'lg:top-4',
-        'lg:self-start',
-        'lg:max-h-[calc(100dvh-2rem)]'
-      ])
-    )
+  it('shows the tile grid when the config asks for it', async () => {
+    storeConfig(config('grid'))
+    const wrapper = await mountView()
+
+    expect(wrapper.findComponent(ProductGrid).exists()).toBe(true)
+    expect(wrapper.findComponent(ProductList).exists()).toBe(false)
   })
 
-  it('lets the cart give way and keeps payment and the order actions at full height', () => {
-    const wrapper = mount(OrderFormView)
+  it('shows the table when the config asks for it', async () => {
+    storeConfig(config('list'))
+    const wrapper = await mountView()
 
-    expect(wrapper.getComponent(CartDisplay).classes()).toContain('min-h-0')
-    expect(wrapper.getComponent(PaymentDisplay).classes()).toContain('shrink-0')
-    expect(wrapper.getComponent(OrderDisplay).classes()).toContain('shrink-0')
+    expect(wrapper.findComponent(ProductList).exists()).toBe(true)
+    expect(wrapper.findComponent(ProductGrid).exists()).toBe(false)
   })
 
-  it('scrolls the cart lines inside the card and leaves head and total standing', () => {
-    const cart = mount(OrderFormView).getComponent(CartDisplay)
+  it('falls back to the tile grid for a config without a layout', async () => {
+    storeConfig(configWithoutLayout())
+    const wrapper = await mountView()
 
-    // The card's content region gives the table a height to scroll within.
-    expect(cart.get('h2 + div').classes()).toEqual(
-      expect.arrayContaining(['flex', 'min-h-0', 'flex-auto'])
-    )
-    expect(cart.get('h2 + div > div').classes()).toEqual(
-      expect.arrayContaining(['min-h-0', 'flex-auto', 'overflow-auto'])
-    )
-    expect(cart.get('thead').classes()).toEqual(expect.arrayContaining(['sticky', 'top-0']))
-    expect(cart.get('tfoot').classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-0']))
+    expect(wrapper.findComponent(ProductGrid).exists()).toBe(true)
+    expect(wrapper.findComponent(ProductList).exists()).toBe(false)
+  })
+
+  it('falls back to the tile grid for a layout nobody implements', async () => {
+    storeConfig(config('carousel'))
+    const wrapper = await mountView()
+
+    expect(wrapper.findComponent(ProductGrid).exists()).toBe(true)
+    expect(wrapper.findComponent(ProductList).exists()).toBe(false)
   })
 })

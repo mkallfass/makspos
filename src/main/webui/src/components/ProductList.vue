@@ -1,3 +1,9 @@
+<!--
+  The product catalogue as a table, one row and one spinner per product — the layout for a till
+  operated with a mouse or a keyboard. A touch till wants `ProductGrid` instead, which is why
+  the grid is the default. `productLayout=list` in `<data>/config.properties` picks this one;
+  `OrderFormView` reads the key.
+-->
 <template>
   <AppCard>
     <template #content>

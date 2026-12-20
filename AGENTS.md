@@ -139,7 +139,14 @@ the package, so nothing this app builds or tests touches that code. Drop the ent
 `js-beautify` moves to `glob@^15` on its own.
 
 Interactive elements are at least 44 px high (`min-h-11`, `size-11`): the app is operated by
-touch on a tablet.
+touch on a tablet. The product catalogue follows from that: `ProductGrid` shows a tile per
+product where a tap anywhere adds one and the quantity rides along as a badge, while
+`ProductList` keeps the table with one spinner per row for a till driven with a mouse and a
+keyboard. Which one `OrderFormView` renders is the `productLayout` key in
+`<data>/config.properties` — `grid` (the default) or `list`. A missing or unknown value falls
+back to the grid on both sides: `ConfigService.readProductLayout` never lets one line break the
+whole config request, and `getProductLayout` in `src/utils.ts` covers a config that never
+arrived.
 
 On the order screen the catalogue is taller than a tablet screen, so from `lg` upwards the
 right column — cart, payment, order actions — is pinned to the top of the viewport and
