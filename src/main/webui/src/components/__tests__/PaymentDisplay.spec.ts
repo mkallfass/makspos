@@ -7,10 +7,9 @@ import { lineItem, setNavigatorLanguage, storeConfig } from '@/__tests__/fixture
 
 const mountPayment = () => mount(PaymentDisplay)
 
-/** Puts a single item worth `total` into the cart and lets the getter compute the total. */
+/** Puts a single item worth `total` into the cart. */
 const fillCart = (store: ReturnType<typeof usePosStore>, total: number) => {
   store.lineitems = [lineItem({ id: 1, name: 'Bier', price: total, quantity: 1 })]
-  void store.cartLineItems
 }
 
 describe('PaymentDisplay', () => {

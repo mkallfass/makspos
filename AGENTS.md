@@ -167,12 +167,19 @@ because a line reaching 0 leaves the cart immediately and dropping one is the re
 deliberate tap.
 
 There is one list of lines behind both panels: the catalogue in `ProductList` and the cart are
-the same `lineitems` of `pos.store.ts`, a product with a quantity above 0 being a cart line. Both
-spinners therefore only report a tap and let `setQuantity` write it — a `v-model` onto the row
-would write past the clamping. `GET /api/products` answers products, without a quantity, so
-`fetchProducts` starts every line at 0 when it loads them. That load is also how the till is
-cleared — `$reset()` calls it, and both order buttons end there — so a line left without a
-quantity swallowed the first tap of the next order (PRIVAT-937).
+the same `lineitems` of `pos.store.ts`, a product with a quantity above 0 being a cart line. Every
+quantity is written by `setQuantity` and by nothing else — the two spinners and the grid tile only
+report a tap, because a write past that action skips the clamping and leaves the line total behind
+(PRIVAT-938). `GET /api/products` answers products, without a quantity, so `fetchProducts` starts
+every line at 0 when it loads them. That load is also how the till is cleared — `$reset()` calls
+it, and both order buttons end there — so a line left without a quantity swallowed the first tap
+of the next order (PRIVAT-937).
+
+`cartLineItems` and `total` are plain reads of that list: the cart is the lines with a quantity,
+and `total` sums quantity by price over them. `total` used to be a field that only `cartLineItems`
+updated, as a side effect of being read, which left the amount stale for anything showing it
+without rendering the cart, and let a line that never went through `setQuantity` put its own
+figure into what the customer pays (PRIVAT-938).
 
 ## Testing
 
