@@ -1,14 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { maxQuantity, usePosStore } from '@/stores/pos.store'
-import type { LineItem, OrderStatistics } from '@/models/pos.model'
+import type { OrderStatistics, Product } from '@/models/pos.model'
 import { lineItem } from '@/__tests__/fixtures'
 
-const products: LineItem[] = [
-  lineItem({ id: 1, name: 'Bier', price: 3.5 }),
-  lineItem({ id: 2, name: 'Wurst', price: 2 }),
-  lineItem({ id: 3, name: 'Brezel', price: 1.5 })
+/** What `GET /api/products` answers: products, without a quantity and without a total. */
+const products: Product[] = [
+  { id: 1, name: 'Bier', description: '', price: 3.5 },
+  { id: 2, name: 'Wurst', description: '', price: 2 },
+  { id: 3, name: 'Brezel', description: '', price: 1.5 }
 ]
+
+/** The catalogue the way the store holds it after a load: every line at zero. */
+const catalogue = () => products.map((product) => lineItem(product))
+
+/** One catalogue line with a quantity already tapped onto it. */
+const picked = (index: number, quantity: number) => lineItem({ ...products[index], quantity })
 
 const statistics: OrderStatistics = {
   orderCount: 2,
@@ -43,11 +50,7 @@ describe('pos store', () => {
   describe('cartLineItems', () => {
     it('keeps only selected items and totals them up', () => {
       const store = usePosStore()
-      store.lineitems = [
-        { ...products[0], quantity: 2 },
-        { ...products[1], quantity: 0 },
-        { ...products[2], quantity: 3 }
-      ]
+      store.lineitems = [picked(0, 2), picked(1, 0), picked(2, 3)]
 
       const cart = store.cartLineItems
 
@@ -56,34 +59,44 @@ describe('pos store', () => {
       expect(store.total).toBe(11.5)
     })
 
-    it('normalises items without a quantity instead of producing NaN totals', () => {
+    it('drops a line without a quantity instead of producing a NaN total', () => {
       const store = usePosStore()
-      store.lineitems = [{ ...products[0], quantity: undefined as unknown as number }]
+      store.lineitems = [lineItem({ ...products[0], quantity: undefined as unknown as number })]
 
       expect(store.cartLineItems).toEqual([])
-      expect(store.lineitems[0].quantity).toBe(0)
-      expect(store.lineitems[0].total).toBe(0)
       expect(store.total).toBe(0)
     })
 
     it('is empty and free of charge when nothing is selected', () => {
       const store = usePosStore()
-      store.lineitems = products.map((product) => ({ ...product }))
+      store.lineitems = catalogue()
 
       expect(store.cartLineItems).toEqual([])
       expect(store.total).toBe(0)
     })
 
-    it('reflects a quantity change on a subsequent read', () => {
+    it('leaves the lines it reads untouched', () => {
       const store = usePosStore()
-      store.lineitems = [{ ...products[0], quantity: 1 }]
+      store.lineitems = [lineItem({ ...products[0], quantity: 2, total: 0 })]
+
+      expect(store.cartLineItems).toHaveLength(1)
+      // Repairing the line is `setQuantity`'s job; reading the cart writes nothing.
+      expect(store.lineitems[0].total).toBe(0)
+      // And the cart is worth what its lines hold, not what their stored totals say.
+      expect(store.total).toBe(7)
+    })
+  })
+
+  describe('total', () => {
+    it('follows a quantity without the cart having to be read first', () => {
+      const store = usePosStore()
+      store.lineitems = catalogue()
       expect(store.total).toBe(0)
 
-      void store.cartLineItems
+      store.setQuantity(1, 1)
       expect(store.total).toBe(3.5)
 
-      store.lineitems[0].quantity = 4
-      expect(store.cartLineItems[0].total).toBe(14)
+      store.setQuantity(1, 4)
       expect(store.total).toBe(14)
     })
   })
@@ -91,7 +104,7 @@ describe('pos store', () => {
   describe('setQuantity', () => {
     const stocked = () => {
       const store = usePosStore()
-      store.lineitems = products.map((product) => ({ ...product }))
+      store.lineitems = catalogue()
       return store
     }
 
@@ -132,10 +145,7 @@ describe('pos store', () => {
   describe('removeFromCart', () => {
     it('takes the line out of the cart and off the total', () => {
       const store = usePosStore()
-      store.lineitems = [
-        { ...products[0], quantity: 2 },
-        { ...products[2], quantity: 3 }
-      ]
+      store.lineitems = [picked(0, 2), picked(2, 3)]
 
       store.removeFromCart(products[0].id)
 
@@ -148,8 +158,7 @@ describe('pos store', () => {
 
   describe('returnAmount', () => {
     const cartWorth = (store: ReturnType<typeof usePosStore>, total: number) => {
-      store.lineitems = [{ ...products[0], price: total, quantity: 1 }]
-      void store.cartLineItems
+      store.lineitems = [lineItem({ ...products[0], price: total, quantity: 1 })]
     }
 
     it('is zero as long as nothing has been paid', () => {
@@ -194,7 +203,7 @@ describe('pos store', () => {
         vi.fn().mockResolvedValue({ ok: false, statusText: 'Internal Server Error' })
       )
       const store = usePosStore()
-      store.lineitems = [{ ...products[0] }]
+      store.lineitems = [lineItem(products[0])]
 
       store.fetchProducts()
 
@@ -220,10 +229,7 @@ describe('pos store', () => {
     it('posts only the selected items with their total and resets the cart', async () => {
       const fetchMock = stubFetch({ '/api/products': [] })
       const store = usePosStore()
-      store.lineitems = [
-        { ...products[0], quantity: 2 },
-        { ...products[1], quantity: 0 }
-      ]
+      store.lineitems = [picked(0, 2), picked(1, 0)]
       store.givenAmount = 20
 
       store.order()
@@ -235,9 +241,10 @@ describe('pos store', () => {
       expect(body.lineitems[0]).toMatchObject({ name: 'Bier', quantity: 2, total: 7 })
       expect(body.total).toBe(7)
 
-      expect(store.total).toBe(0)
       expect(store.givenAmount).toBe(0)
+      // The reload is what empties the cart, and the total goes with it.
       await vi.waitFor(() => expect(store.lineitems).toEqual([]))
+      expect(store.total).toBe(0)
     })
   })
 })

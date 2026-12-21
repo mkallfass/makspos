@@ -75,6 +75,10 @@ describe('ProductGrid', () => {
     await tiles(wrapper)[0].trigger('click')
 
     expect(store.lineitems[0].quantity).toBe(2)
+    // The tap goes through `setQuantity`, so the line total and the cart total ride along
+    // without the cart having to be rendered first.
+    expect(store.lineitems[0].total).toBe(7)
+    expect(store.total).toBe(7)
     // The untapped neighbour is a line of the catalogue too, standing at the zero
     // `fetchProducts` gives every product.
     expect(store.lineitems[1].quantity).toBe(0)

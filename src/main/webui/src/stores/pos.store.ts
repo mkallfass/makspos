@@ -6,7 +6,6 @@ export const maxQuantity = 99
 
 interface State {
   lineitems: LineItem[]
-  total: number
   givenAmount: number
   orderStatistics: OrderStatistics
 }
@@ -15,7 +14,6 @@ export const usePosStore = defineStore('posStore', {
   state: (): State =>
     ({
       lineitems: [] as LineItem[],
-      total: 0,
       // Without an initial value the currency field starts out blank instead of showing 0.
       givenAmount: 0,
       orderStatistics: {
@@ -25,24 +23,29 @@ export const usePosStore = defineStore('posStore', {
       } as OrderStatistics
     }) as State,
   getters: {
-    cartLineItems(state) {
-      // Calculate line item
-      let cartTotal: number = 0
-      for (const l of state.lineitems) {
-        if (l.quantity) {
-          l.total = l.quantity * l.price
-          cartTotal = cartTotal + l.total
-        } else {
-          l.quantity = 0
-          l.total = 0
-        }
-      }
-      state.total = cartTotal
+    /**
+     * The cart: every catalogue line a quantity has been tapped onto. A plain read of the
+     * state — a line's own total is written where its quantity is written, and a line
+     * without a quantity is dropped here rather than normalised (`fetchProducts` starts
+     * every line at zero since PRIVAT-937).
+     */
+    cartLineItems(state): LineItem[] {
       return state.lineitems.filter((item) => item.quantity > 0)
     },
-    returnAmount(state) {
+    /**
+     * What the cart is worth. A getter, so it is the sum of what the cart holds at the
+     * moment it is read: it used to be a field that only the `cartLineItems` getter
+     * updated, which left it stale for everyone who read the amount without rendering the
+     * cart (PRIVAT-938). Summed from quantity and price rather than from the stored line
+     * totals, so a line assembled past `setQuantity` cannot carry a stale value into the
+     * amount the customer pays.
+     */
+    total(): number {
+      return this.cartLineItems.reduce((sum, item) => sum + item.quantity * item.price, 0)
+    },
+    returnAmount(state): number {
       if (state.givenAmount > 0) {
-        return state.givenAmount - state.total
+        return state.givenAmount - this.total
       } else {
         return 0
       }
@@ -94,10 +97,11 @@ export const usePosStore = defineStore('posStore', {
         })
     },
     order() {
-      const order = { lineitems: this.cartLineItems, total: this.total } as Order
+      // Serialised before the cart is cleared below, so the log shows what was sent.
+      const body = JSON.stringify({ lineitems: this.cartLineItems, total: this.total } as Order)
       fetch('/api/orders', {
         method: 'POST',
-        body: JSON.stringify(order),
+        body,
         headers: {
           'Content-Type': 'application/json; charset=UTF-8',
           Accept: 'application/json; charset=UTF-8'
@@ -105,7 +109,7 @@ export const usePosStore = defineStore('posStore', {
       })
         .then((response) => {
           if (response.ok) {
-            console.info('Order successfully posted to API: ' + JSON.stringify(order))
+            console.info('Order successfully posted to API: ' + body)
           } else {
             console.error('Could not post order to API: ' + response)
           }
@@ -134,9 +138,15 @@ export const usePosStore = defineStore('posStore', {
           return error
         })
     },
+    /**
+     * Clears the till. Reloading the catalogue is what empties the cart — the lines come
+     * back at zero — and `total` follows the lines, so there is nothing else to reset
+     * here. Zeroing the quantities on the spot would clear the screen before the reload
+     * lands and invite a tap into that gap, which the reload would then overwrite
+     * (PRIVAT-937).
+     */
     $reset() {
       this.fetchProducts()
-      this.total = 0
       this.givenAmount = 0
     }
   }

@@ -8,6 +8,10 @@
   right-click / context tap) swaps it for the `QuantityInput` spinner, so a mistap can be
   counted back down or typed over. A tap outside closes the spinner again.
 
+  Neither the tile nor the spinner writes a quantity: both report the new one and leave the
+  writing to `setQuantity` in the store, which clamps it and keeps the line total along with
+  it. That is the same contract `ProductList` follows.
+
   `ProductList` holds the table layout for a till driven with a mouse and a keyboard. Which of
   the two the order form renders is the `productLayout` key in `<data>/config.properties`; this
   grid is what it falls back to.
@@ -28,7 +32,7 @@
               :model-value="quantityOf(item)"
               :max="maxQuantity"
               :min="0"
-              @update:model-value="setQuantity(item, $event)"
+              @update:model-value="posStore.setQuantity(item.id, $event)"
             />
           </div>
           <button
@@ -70,13 +74,11 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { LineItem } from '@/models/pos.model'
-import { usePosStore } from '@/stores/pos.store'
+import { maxQuantity, usePosStore } from '@/stores/pos.store'
 import { formatCurrency, getLabel } from '@/utils'
 import AppCard from '@/components/ui/AppCard.vue'
 import QuantityInput from '@/components/ui/QuantityInput.vue'
 
-/** Same ceiling the spinner in the product list uses. */
-const maxQuantity = 99
 /** How long a tile has to be held before it turns into the spinner. */
 const holdMillis = 500
 
@@ -89,15 +91,11 @@ const editedId = ref<number | null>(null)
 let holdTimer: ReturnType<typeof setTimeout> | null = null
 let heldLongEnough = false
 
-/** Products arrive from the API without a quantity; the store fills it in on the first order. */
+/** `fetchProducts` starts every line at 0, so the fallback only guards a hand-made line. */
 const quantityOf = (item: LineItem) => item.quantity ?? 0
 
 const tileLabel = (item: LineItem) =>
   `${item.name}, ${formatCurrency(item.price)}, ${getLabel('productlist.selection')}: ${quantityOf(item)}`
-
-const setQuantity = (item: LineItem, quantity: number) => {
-  item.quantity = Math.min(Math.max(quantity, 0), maxQuantity)
-}
 
 const edit = (item: LineItem) => {
   cancelHoldTimer()
@@ -131,7 +129,7 @@ const tileTapped = (item: LineItem) => {
     heldLongEnough = false
     return
   }
-  setQuantity(item, quantityOf(item) + 1)
+  posStore.setQuantity(item.id, quantityOf(item) + 1)
 }
 
 const closeEditor = () => {
