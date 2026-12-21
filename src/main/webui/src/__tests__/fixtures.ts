@@ -31,11 +31,21 @@ export const storeConfig = (config: unknown = configJson) =>
 export const setNavigatorLanguage = (language: string) =>
   Object.defineProperty(window.navigator, 'language', { value: language, configurable: true })
 
-export const lineItem = (overrides: Partial<LineItem> & Pick<LineItem, 'id'>): LineItem => ({
-  name: `Product ${overrides.id}`,
-  description: '',
-  price: 1,
-  quantity: 0,
-  total: 0,
+/**
+ * A catalogue line the way the store keeps it: the line total follows quantity and price,
+ * which is the invariant `setQuantity` maintains. A case that needs a line total of its
+ * own passes one.
+ */
+export const lineItem = ({
+  total,
   ...overrides
-})
+}: Partial<LineItem> & Pick<LineItem, 'id'>): LineItem => {
+  const line = {
+    name: `Product ${overrides.id}`,
+    description: '',
+    price: 1,
+    quantity: 0,
+    ...overrides
+  }
+  return { ...line, total: total ?? line.quantity * line.price }
+}
