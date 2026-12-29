@@ -23,7 +23,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 | Metrics | Micrometer + Prometheus registry |
 | Container | Jib (quarkus-container-image-jib) |
 | Testing | JUnit 5 + REST Assured (Kotlin extensions) + Vitest + Playwright |
-| Distribution | GitHub Packages |
+| Distribution | Container image on ghcr.io (no Maven artefact is published) |
 
 ## Repository Structure
 
@@ -245,11 +245,15 @@ figure into what the customer pays (PRIVAT-938).
 - **GitHub Actions**: `.github/workflows/maven-build.yml` — three jobs, `webui-tests`,
   `webui-e2e` and `build`. They run on a pull request against `main`/`develop` and on a push to
   those two branches, and nowhere else: a feature branch gets its checks from its pull request,
-  so nothing runs twice. Publishing is a push-only concern — the ghcr.io login, the Maven
-  `deploy` and the image push are gated on `github.event_name == 'push'`, while a pull request
-  runs `verify` and builds the image without pushing it. That is what lets `build` be a required
-  check on a fork pull request, where the token is read-only and no secret is handed out.
-- **Distribution**: Artifacts published to GitHub Packages (`https://maven.pkg.github.com/mkallfass/makspos`)
+  so nothing runs twice. Every run builds with the standard `verify` goal; publishing is a
+  push-only concern — the ghcr.io login and `quarkus.container-image.push` are gated on
+  `github.event_name == 'push'`, while a pull request builds the image without pushing it. That
+  is what lets `build` be a required check on a fork pull request, where the token is read-only
+  and no secret is handed out.
+- **Distribution**: the deliverable is the container image on `ghcr.io/mkallfass/makspos`. No
+  Maven artefact is published: `deploy` would be a no-op anyway, because `<packaging>quarkus</packaging>`
+  binds nothing to `install` or `deploy` (PRIVAT-1100/1106), and the published jar was never
+  consumed by anything. The release flow runs jgitflow with `-DnoDeploy=true` for the same reason.
 
 ## Merging into develop
 
