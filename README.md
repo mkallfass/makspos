@@ -124,9 +124,8 @@ Open on localhost
 
 ## Build release
 
-This code lives in two repositories: the public one on GitHub, and an internal mirror that
-builds on Jenkins. A release is the same version number in both, and in both of them **the tag
-is the release** — the tag build publishes it, nothing is published from a workstation.
+**The tag is the release** — the tag build publishes it, nothing is published from a
+workstation.
 
 `main` is the pointer to the last release. The release version is set there and nowhere else;
 `develop` only ever carries a `-SNAPSHOT`. The release has two halves and both belong to it:
@@ -148,24 +147,21 @@ git push origin main 1.1.0
 ```
 
 `git merge develop` is a fast-forward — the second half of the previous release is what makes
-it one. The first release after the switch away from jgitflow is the exception on both sides:
-on GitHub `main` still points at the initial commit, so the merge pulls the whole history in at
-once; in the mirror `main` carries the 1.0.0 release of 2024 plus a build fix, so there the
-merge conflicts in the `kotlin.version` block of `pom.xml` — resolve it with the state of
-`develop` (`git checkout --theirs pom.xml`).
+it one. The first release after the switch away from jgitflow is the exception: `main` still
+points at the initial commit, so that merge pulls the whole history in at once.
 
 `clean verify` is the local proof that the version about to be tagged builds; CI runs the same
 lifecycle, but only once the tag exists. The enforcer run is the guard against a tag on a
 `-SNAPSHOT`: on `develop` it stops with
 `This project cannot be a snapshot:de.mkallfass:makspos:quarkus:1.2.0-SNAPSHOT`. Neither plugin
-carries a version in those commands — the GitHub repository has no parent POM, so Maven
-resolves the newest release of each, while the mirror inherits both versions from its parent.
+carries a version in those commands — this project has no parent POM, so Maven resolves the
+newest release of each.
 
 ### 2. Back-merge and the next development version
 
 The release commit has to reach `develop`, or `main` stops being an ancestor of it and the next
-release is no fast-forward. On GitHub the ruleset refuses a direct push, so the two commits
-travel as a pull request:
+release is no fast-forward. The ruleset refuses a direct push, so the two commits travel as a
+pull request:
 
 ```shell script
 git checkout -b chore/start-1.2.0-SNAPSHOT develop
@@ -176,18 +172,13 @@ git push origin chore/start-1.2.0-SNAPSHOT
 ```
 
 **Merge that pull request, do not squash it.** A squash drops the merge of `main`, and with it
-the ancestry the next release's fast-forward rests on. In the mirror, where nothing protects
-`develop`, the same two commits are made on `develop` itself and pushed in one go — one push,
-because the build of its primary branch publishes, and a release version arriving there would
-be published ahead of the tag build.
+the ancestry the next release's fast-forward rests on.
 
 ### What the tag publishes
 
-On GitHub the tag build pushes `ghcr.io/mkallfass/makspos:1.1.0`: the image tag is the project
-version, so it carries the release number without any further configuration. The Jenkins job of
-the mirror does the same into the internal registry, where the image tag is the git tag. Neither
-side publishes from a push to `main` — that would only repeat what the tag on the same commit
-has published.
+The tag build pushes `ghcr.io/mkallfass/makspos:1.1.0`: the image tag is the project version,
+so it carries the release number without any further configuration. A push to `main` does not
+publish — it would only repeat what the tag on the same commit has published.
 
 ## Creating a native executable
 
