@@ -1,11 +1,13 @@
 name: maven build
 
-# Pushes to the long-lived branches build and publish; every other change is tested through its
-# pull request, where GitHub runs the jobs against the merge result rather than the branch tip.
-# Feature branches therefore get their CI from the PR and not twice.
+# A tag build publishes the release it is named after, the develop build publishes the current
+# snapshot, and every other change is tested through its pull request, where GitHub runs the jobs
+# against the merge result rather than the branch tip. Feature branches therefore get their CI
+# from the PR and not twice.
 on:
   push:
     branches: [main, develop]
+    tags: ['*']
   pull_request:
     branches: [main, develop]
 
@@ -71,6 +73,11 @@ jobs:
       contents: read
       # ghcr.io is a GitHub package registry: pushing the image needs this, nothing else does.
       packages: write
+    env:
+      # What may publish: the tag build of a release, and the develop build whose image carries
+      # the current snapshot. A push to main would only repeat what the tag on the same commit
+      # publishes, and a pull request has to stay passable with a fork's read-only token.
+      PUBLISH: ${{ github.ref_type == 'tag' || github.ref_name == 'develop' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -83,7 +90,7 @@ jobs:
       # Only the publishing run needs the registry. A pull request from a fork gets a read-only
       # token and no secrets, so a login step there would fail before a single test ran.
       - name: Log in to the ghcr.io container registry
-        if: github.event_name == 'push'
+        if: env.PUBLISH == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -93,13 +100,13 @@ jobs:
       # Quarkus/Maven goal that packages the app and runs the integration tests against it.
       # -DskipITs=false: integration tests are off by default, so without this the packaged
       # artifact would never be smoke-tested and IT regressions would go unnoticed.
-      # A pull request builds the image but does not push it, which is what lets this job be a
-      # required check a fork PR with a read-only token can pass.
+      # A run that may not publish builds the image and stops there, which is what lets this
+      # job be a required check a fork pull request with a read-only token can pass.
       - name: Build, test and push the container image with Maven
         run: >-
           ./mvnw --batch-mode --update-snapshots -DskipITs=false
           -Dquarkus.container-image.build=true
-          -Dquarkus.container-image.push=${{ github.event_name == 'push' }}
+          -Dquarkus.container-image.push=${{ env.PUBLISH }}
           verify
       # The integration tests launch the packaged jar on the runner (see pom.xml), so the image is
       # smoke-tested separately: start it like a user would and wait for it to report ready
