@@ -243,12 +243,15 @@ figure into what the customer pays (PRIVAT-938).
 ## CI/CD
 
 - **GitHub Actions**: `.github/workflows/maven-build.yml` — three jobs, `webui-tests`,
-  `webui-e2e` and `build`. They run on a pull request against `main`/`develop` and on a push to
-  those two branches, and nowhere else: a feature branch gets its checks from its pull request,
-  so nothing runs twice. Publishing is a push-only concern — the ghcr.io login, the Maven
-  `deploy` and the image push are gated on `github.event_name == 'push'`, while a pull request
-  runs `verify` and builds the image without pushing it. That is what lets `build` be a required
-  check on a fork pull request, where the token is read-only and no secret is handed out.
+  `webui-e2e` and `build`. They run on a pull request against `main`/`develop`, on a push to
+  those two branches and on a tag, and nowhere else: a feature branch gets its checks from its
+  pull request, so nothing runs twice. What may publish is `PUBLISH` in the `build` job: true
+  for a tag build and for `develop`, false everywhere else. The ghcr.io login, the Maven
+  `deploy` and the image push hang on it, while every other run builds the image with `verify`
+  and does not push it. That is what lets `build` be a required check on a fork pull request,
+  where the token is read-only and no secret is handed out. A push to `main` deliberately does
+  not publish: the release tag points at the same commit and is what publishes it, see
+  [Build release](README.md#build-release).
 - **Distribution**: Artifacts published to GitHub Packages (`https://maven.pkg.github.com/mkallfass/makspos`)
 
 ## Merging into develop
@@ -266,6 +269,7 @@ has pulled `develop` in, and that push re-runs the three checks against what wil
 
 For work in this repository that means: commit on a branch, open a pull request, and expect
 `git push origin develop` to be rejected. If `develop` moved while the pull request was open,
-update the branch rather than merging past the red check. A jgitflow release pushes to
-`develop` directly and is the one case where the ruleset has to be set to *Disabled* in
-Settings → Rules for the duration of the release.
+update the branch rather than merging past the red check. A release is no exception: its
+back-merge into `develop` is a pull request like any other change, and the single rule it adds
+is that it must be merged and not squashed, so that `main` stays an ancestor of `develop` — see
+[Build release](README.md#build-release).
