@@ -67,10 +67,11 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    # Quinoa builds the frontend but never runs its tests, so gate the deploy on them
+    # Quinoa builds the frontend but never runs its tests, so gate the image push on them
     needs: [webui-tests, webui-e2e]
     permissions:
       contents: read
+      # ghcr.io is a GitHub package registry: pushing the image needs this, nothing else does.
       packages: write
     env:
       # What may publish: the tag build of a release, and the develop build whose image carries
@@ -95,17 +96,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # The deliverable is the ghcr.io image, so the build stops at `verify` — the standard
+      # Quarkus/Maven goal that packages the app and runs the integration tests against it.
       # -DskipITs=false: integration tests are off by default, so without this the packaged
       # artifact would never be smoke-tested and IT regressions would go unnoticed.
-      # The image is built but not pushed, so this job is a required check a fork PR can pass.
-      - name: Build and test with Maven
-        if: env.PUBLISH != 'true'
-        run: ./mvnw --batch-mode --update-snapshots -DskipITs=false -Dquarkus.container-image.build=true verify
-      - name: Build, deploy and push container image with Maven
-        if: env.PUBLISH == 'true'
-        run: ./mvnw --batch-mode --update-snapshots -DskipITs=false -Dquarkus.container-image.build=true -Dquarkus.container-image.push=true deploy
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # A run that may not publish builds the image and stops there, which is what lets this
+      # job be a required check a fork pull request with a read-only token can pass.
+      - name: Build, test and push the container image with Maven
+        run: >-
+          ./mvnw --batch-mode --update-snapshots -DskipITs=false
+          -Dquarkus.container-image.build=true
+          -Dquarkus.container-image.push=${{ env.PUBLISH }}
+          verify
       # The integration tests launch the packaged jar on the runner (see pom.xml), so the image is
       # smoke-tested separately: start it like a user would and wait for it to report ready
       - name: Smoke-test the container image

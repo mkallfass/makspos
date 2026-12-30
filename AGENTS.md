@@ -23,7 +23,7 @@ MaKs Point of Sale (MaKsPOS) is a lightweight, file-based POS system built with 
 | Metrics | Micrometer + Prometheus registry |
 | Container | Jib (quarkus-container-image-jib) |
 | Testing | JUnit 5 + REST Assured (Kotlin extensions) + Vitest + Playwright |
-| Distribution | GitHub Packages |
+| Distribution | Container image on ghcr.io (no Maven artefact is published) |
 
 ## Repository Structure
 
@@ -245,14 +245,17 @@ figure into what the customer pays (PRIVAT-938).
 - **GitHub Actions**: `.github/workflows/maven-build.yml` — three jobs, `webui-tests`,
   `webui-e2e` and `build`. They run on a pull request against `main`/`develop`, on a push to
   those two branches and on a tag, and nowhere else: a feature branch gets its checks from its
-  pull request, so nothing runs twice. What may publish is `PUBLISH` in the `build` job: true
-  for a tag build and for `develop`, false everywhere else. The ghcr.io login, the Maven
-  `deploy` and the image push hang on it, while every other run builds the image with `verify`
-  and does not push it. That is what lets `build` be a required check on a fork pull request,
-  where the token is read-only and no secret is handed out. A push to `main` deliberately does
-  not publish: the release tag points at the same commit and is what publishes it, see
-  [Build release](README.md#build-release).
-- **Distribution**: Artifacts published to GitHub Packages (`https://maven.pkg.github.com/mkallfass/makspos`)
+  pull request, so nothing runs twice. Every run builds with the standard `verify` goal. What
+  may publish is `PUBLISH` in the `build` job: true for a tag build and for `develop`, false
+  everywhere else. The ghcr.io login and `quarkus.container-image.push` hang on it, while every
+  other run builds the image and does not push it. That is what lets `build` be a required
+  check on a fork pull request, where the token is read-only and no secret is handed out. A
+  push to `main` deliberately does not publish: the release tag points at the same commit and
+  is what publishes it, see [Build release](README.md#build-release).
+- **Distribution**: the deliverable is the container image on `ghcr.io/mkallfass/makspos`. No
+  Maven artefact is published: `deploy` would be a no-op anyway, because
+  `<packaging>quarkus</packaging>` binds nothing to `install` or `deploy` (PRIVAT-1100/1106),
+  and the jar it promised was never consumed by anything.
 
 ## Merging into develop
 
